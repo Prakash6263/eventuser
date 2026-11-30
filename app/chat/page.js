@@ -346,28 +346,29 @@ function ChatContent() {
                     >
 
                       {/* Chat Header */}
-                      <div className="chat-header p-3 px-4 bg-white border-bottom d-flex align-items-center justify-content-between">
-                        <div className="d-flex align-items-center gap-3">
+                      <div className="chat-header px-3 px-md-4 py-2 py-md-3 bg-white border-bottom d-flex align-items-center justify-content-between" style={{ gap: "8px" }}>
+                        <div className="d-flex align-items-center" style={{ gap: "10px", minWidth: 0, flex: "1 1 auto" }}>
                           <button
                             type="button"
                             onClick={() => router.back()}
-                            className="btn btn-sm btn-white border rounded-pill px-3 py-1 fw-medium d-inline-flex align-items-center shadow-xs text-secondary hover-shadow transition"
+                            className="btn btn-sm btn-white border rounded-pill px-2 px-sm-3 py-1 fw-medium d-inline-flex align-items-center shadow-xs text-secondary hover-shadow transition flex-shrink-0"
                             style={{ fontSize: "13px", background: "#ffffff", borderColor: "#e2e8f0", gap: "6px" }}
+                            aria-label="Back"
                           >
                             <i className="bi bi-arrow-left text-primary fw-bold" style={{ fontSize: "14px" }}></i>
-                            <span>Back</span>
+                            <span className="d-none d-sm-inline">Back</span>
                           </button>
 
                           <div
                             className="avatar-wrapper position-relative flex-shrink-0"
-                            style={{ width: "42px", height: "42px" }}
+                            style={{ width: "38px", height: "38px" }}
                           >
                             <div
                               className="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-xs"
                               style={{
-                                width: "42px",
-                                height: "42px",
-                                fontSize: "18px",
+                                width: "38px",
+                                height: "38px",
+                                fontSize: "16px",
                                 background: "linear-gradient(135deg, #3e56f0 0%, #6366f1 100%)",
                               }}
                             >
@@ -375,21 +376,21 @@ function ChatContent() {
                             </div>
                           </div>
 
-                          <div>
-                            <h6 className="fw-bold mb-0 text-dark" style={{ fontSize: "15px", letterSpacing: "-0.2px" }}>
+                          <div style={{ minWidth: 0, flex: "1 1 auto" }}>
+                            <h6 className="fw-bold mb-0 text-dark text-truncate" style={{ fontSize: "14.5px", letterSpacing: "-0.2px" }}>
                               {eventName}
                             </h6>
-                            <div className="d-flex align-items-center gap-2 mt-0.5">
-                              <span className="d-inline-flex align-items-center gap-1 text-success fw-semibold" style={{ fontSize: "11.5px" }}>
+                            <div className="d-flex align-items-center flex-nowrap text-nowrap" style={{ gap: "6px", marginTop: "2px" }}>
+                              <span className="d-none d-sm-inline-flex align-items-center text-success fw-semibold" style={{ fontSize: "11.5px", gap: "4px" }}>
                                 <span className="bg-success rounded-circle d-inline-block" style={{ width: "6px", height: "6px" }}></span>
                                 Live Channel
                               </span>
-                              <span className="text-muted" style={{ fontSize: "11px" }}>•</span>
+                              <span className="text-muted d-none d-sm-inline" style={{ fontSize: "11px" }}>•</span>
                               <button
                                 type="button"
                                 onClick={() => setShowMembersModal(true)}
-                                className="btn btn-link p-0 border-0 text-muted text-decoration-none d-inline-flex align-items-center gap-1 fw-medium hover-text-primary"
-                                style={{ fontSize: "11.5px" }}
+                                className="btn btn-link p-0 border-0 text-muted text-decoration-none d-inline-flex align-items-center fw-medium hover-text-primary"
+                                style={{ fontSize: "11.5px", gap: "3px" }}
                               >
                                 <span>{members.length} {members.length === 1 ? "participant" : "participants"}</span>
                                 <i className="bi bi-chevron-right" style={{ fontSize: "10px" }}></i>
@@ -398,17 +399,18 @@ function ChatContent() {
                           </div>
                         </div>
 
-                        <div className="d-flex align-items-center gap-2">
+                        <div className="d-flex align-items-center flex-shrink-0" style={{ gap: "6px" }}>
                           {/* Modern Overlapping Members Stack Button */}
                           <button
                             type="button"
                             onClick={() => setShowMembersModal(true)}
-                            className="btn btn-sm btn-white border rounded-pill px-3 py-1 d-inline-flex align-items-center gap-2 shadow-xs transition btn-neutral-hover"
+                            className="btn btn-sm btn-white border rounded-pill px-2 px-sm-3 py-1 d-inline-flex align-items-center shadow-xs transition btn-neutral-hover"
                             style={{
                               background: "#f8fafc",
                               borderColor: "#e2e8f0",
                               color: "#334155",
                               fontSize: "12px",
+                              gap: "6px",
                             }}
                             title="View all members"
                           >
@@ -418,11 +420,11 @@ function ChatContent() {
                                   key={m._id || idx}
                                   className="rounded-circle border border-2 border-white d-flex align-items-center justify-content-center fw-bold text-white shadow-xs overflow-hidden"
                                   style={{
-                                    width: "22px",
-                                    height: "22px",
+                                    width: "20px",
+                                    height: "20px",
                                     marginLeft: idx === 0 ? "0" : "-7px",
                                     background: idx === 0 ? "#3e56f0" : idx === 1 ? "#10b981" : "#f59e0b",
-                                    fontSize: "10px",
+                                    fontSize: "9.5px",
                                   }}
                                 >
                                   {m.profilePic ? (
@@ -433,7 +435,7 @@ function ChatContent() {
                                 </div>
                               ))}
                             </div>
-                            <span className="fw-semibold text-dark">Members</span>
+                            <span className="fw-semibold text-dark d-none d-sm-inline">Members</span>
                             <span
                               className="badge bg-white text-dark border px-2 py-1 rounded-pill shadow-xs"
                               style={{ fontSize: "10px", fontWeight: "600", color: "#334155" }}
@@ -463,12 +465,12 @@ function ChatContent() {
                           {/* Sleek Refresh Button */}
                           <button
                             type="button"
-                            className="btn btn-sm btn-white border rounded-circle d-flex align-items-center justify-content-center text-muted shadow-xs transition"
-                            style={{ width: "34px", height: "34px", background: "#ffffff", borderColor: "#e2e8f0" }}
+                            className="btn btn-sm btn-white border rounded-circle d-flex align-items-center justify-content-center text-muted shadow-xs transition flex-shrink-0"
+                            style={{ width: "32px", height: "32px", background: "#ffffff", borderColor: "#e2e8f0" }}
                             onClick={() => fetchMessages()}
                             title="Refresh messages"
                           >
-                            <i className="bi bi-arrow-clockwise text-secondary" style={{ fontSize: "14px" }}></i>
+                            <i className="bi bi-arrow-clockwise text-secondary" style={{ fontSize: "13px" }}></i>
                           </button>
                         </div>
                       </div>
