@@ -11,6 +11,7 @@ import { syncContactsApi, getAllUsersApi, getAddressesApi, addAddressApi } from 
 import { makeReservationApi } from "../services/reservationApi";
 import CountryCodePicker from "../components/CountryCodePicker";
 import { isLoggedIn } from "../services/apiClient";
+import { useLanguage } from "../context/LanguageContext";
 import Swal from "sweetalert2";
 
 const steps = [
@@ -57,6 +58,7 @@ function getCalendarDays(month, year = new Date().getFullYear()) {
 
 export default function CreateEventPage() {
   const router = useRouter();
+  const { lang } = useLanguage();
   const currentDate = new Date();
   const [step, setStep] = useState("date");
   const [isEditingFromReview, setIsEditingFromReview] = useState(false);
@@ -268,15 +270,25 @@ export default function CreateEventPage() {
     loadPlacePreferences();
     loadEventNotes();
     fetchSavedAddresses();
-  }, []);
+  }, [lang]);
+
+  const resolvePlaceMeta = (placeVal) => {
+    const opt = placePreferencesList.find(
+      (p) => p.preferences === placeVal || p.preferences_en === placeVal || p.preferences_ar === placeVal || p._id === placeVal
+    );
+    const canonical = opt?.preferences_en || placeVal || "";
+    const id = opt?._id || placeVal || "";
+    return { canonical, id, lower: String(canonical).toLowerCase() };
+  };
 
   const currentServiceId = useMemo(() => {
-    const p = String(place || "").toLowerCase();
+    const { canonical, id, lower: p } = resolvePlaceMeta(place);
     if (
       p === "restaurant" ||
       p === "restaurant from list" ||
       p.includes("restaurant") ||
-      place === "6877a86668d1e0b9fcdf5006"
+      canonical === "6877a86668d1e0b9fcdf5006" ||
+      id === "6877a86668d1e0b9fcdf5006"
     ) {
       return "686fb6ced46e9740ee8277ec";
     }
@@ -626,7 +638,7 @@ export default function CreateEventPage() {
         formData.append("image", eventImageFile);
       }
       const selectedPlaceOption = placePreferencesList.find(
-        (p) => p.preferences === place || p._id === place
+        (p) => p.preferences === place || p.preferences_en === place || p.preferences_ar === place || p._id === place
       ) || placePreferencesList[0];
       if (selectedPlaceOption && selectedPlaceOption._id) {
         formData.append("placeId", selectedPlaceOption._id);
@@ -923,9 +935,10 @@ export default function CreateEventPage() {
     } else if (step === "category") {
       setStep("place");
     } else if (step === "place") {
-      const isRestaurantOption = place === "restaurant" || place === "Restaurant from list" || place === "Restaurant" || place === "6877a86668d1e0b9fcdf5006" || place === "Other participating facilities" || place === "Other facilities" || place === "facility" || place === "6877a87c68d1e0b9fcdf5010";
-      const isMapOption = place === "Mark on Map" || place === "Choose from map" || place === "6877a85c68d1e0b9fcdf5004";
-      const isPrivateOption = place === "Private location" || place === "I will give the address" || place === "6874d0ea3dcb3579cb37d425";
+      const { canonical: placeCanon, id: placeId } = resolvePlaceMeta(place);
+      const isRestaurantOption = placeCanon === "restaurant" || placeCanon === "Restaurant from list" || placeCanon === "Restaurant" || placeId === "6877a86668d1e0b9fcdf5006" || placeCanon === "Other participating facilities" || placeCanon === "Other facilities" || placeCanon === "facility" || placeId === "6877a87c68d1e0b9fcdf5010" || /restaurant|facilit/i.test(placeCanon);
+      const isMapOption = placeCanon === "Mark on Map" || placeCanon === "Choose from map" || placeId === "6877a85c68d1e0b9fcdf5004" || /map/i.test(placeCanon);
+      const isPrivateOption = placeCanon === "Private location" || placeCanon === "I will give the address" || placeId === "6874d0ea3dcb3579cb37d425" || /private|address/i.test(placeCanon);
 
       if (isPrivateOption) {
         if (subview !== "private-address") {
@@ -1041,9 +1054,10 @@ export default function CreateEventPage() {
       setSubview(null);
       return;
     }
-    const isRestaurantOption = place === "restaurant" || place === "Restaurant from list" || place === "Restaurant" || place === "6877a86668d1e0b9fcdf5006" || place === "Other participating facilities" || place === "Other facilities" || place === "facility" || place === "6877a87c68d1e0b9fcdf5010";
-    const isMapOption = place === "Mark on Map" || place === "Choose from map" || place === "6877a85c68d1e0b9fcdf5004";
-    const isPrivateOption = place === "Private location" || place === "I will give the address" || place === "6874d0ea3dcb3579cb37d425";
+    const { canonical: placeCanon, id: placeId } = resolvePlaceMeta(place);
+    const isRestaurantOption = placeCanon === "restaurant" || placeCanon === "Restaurant from list" || placeCanon === "Restaurant" || placeId === "6877a86668d1e0b9fcdf5006" || placeCanon === "Other participating facilities" || placeCanon === "Other facilities" || placeCanon === "facility" || placeId === "6877a87c68d1e0b9fcdf5010" || /restaurant|facilit/i.test(placeCanon);
+    const isMapOption = placeCanon === "Mark on Map" || placeCanon === "Choose from map" || placeId === "6877a85c68d1e0b9fcdf5004" || /map/i.test(placeCanon);
+    const isPrivateOption = placeCanon === "Private location" || placeCanon === "I will give the address" || placeId === "6874d0ea3dcb3579cb37d425" || /private|address/i.test(placeCanon);
 
     if (step === "category") setStep("date");
     else if (step === "place") setStep("category");

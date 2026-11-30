@@ -4,10 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { authService } from "../services/authService";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
+  const { lang, toggleLang, t } = useLanguage();
   const [offcanvasOpen, setOffcanvasOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userInfo, setUserInfo] = useState(null);
@@ -93,7 +95,7 @@ export default function Header() {
                       href="/"
                       onClick={() => setOffcanvasOpen(false)}
                     >
-                      <i className="fa-solid fa-house me-2 d-lg-none text-primary"></i> Home
+                      <i className="fa-solid fa-house me-2 d-lg-none text-primary"></i> {t("nav.home")}
                     </Link>
                   </li>
                   <li className="nav-item">
@@ -102,7 +104,7 @@ export default function Header() {
                       href="https://eventuna.com/about"
                       onClick={() => setOffcanvasOpen(false)}
                     >
-                      <i className="fa-solid fa-circle-info me-2 d-lg-none text-primary"></i> About Us
+                      <i className="fa-solid fa-circle-info me-2 d-lg-none text-primary"></i> {t("nav.about")}
                     </Link>
                   </li>
                   {isLoggedIn && (
@@ -113,7 +115,7 @@ export default function Header() {
                           href="/my-events"
                           onClick={() => setOffcanvasOpen(false)}
                         >
-                          <i className="fa-solid fa-calendar-check me-2 text-primary"></i> My Events
+                          <i className="fa-solid fa-calendar-check me-2 text-primary"></i> {t("nav.myEvents")}
                         </Link>
                       </li>
                       <li className="nav-item d-lg-none">
@@ -122,7 +124,7 @@ export default function Header() {
                           href="/my-reservations"
                           onClick={() => setOffcanvasOpen(false)}
                         >
-                          <i className="fa-solid fa-utensils me-2 text-primary"></i> My Reservations
+                          <i className="fa-solid fa-utensils me-2 text-primary"></i> {t("nav.myReservations")}
                         </Link>
                       </li>
                       <li className="nav-item">
@@ -131,7 +133,7 @@ export default function Header() {
                           href="/events"
                           onClick={() => setOffcanvasOpen(false)}
                         >
-                          <i className="fa-solid fa-calendar-days me-2 d-lg-none text-primary"></i> Upcoming
+                          <i className="fa-solid fa-calendar-days me-2 d-lg-none text-primary"></i> {t("nav.upcoming")}
                         </Link>
                       </li>
                       <li className="nav-item d-lg-none">
@@ -140,7 +142,7 @@ export default function Header() {
                           href="/user-profile"
                           onClick={() => setOffcanvasOpen(false)}
                         >
-                          <i className="fa-solid fa-user me-2 text-primary"></i> My Profile
+                          <i className="fa-solid fa-user me-2 text-primary"></i> {t("nav.myProfile")}
                         </Link>
                       </li>
                     </>
@@ -152,7 +154,7 @@ export default function Header() {
                       href="#"
                       onClick={() => setOffcanvasOpen(false)}
                     >
-                      <i className="fa-solid fa-envelope me-2 d-lg-none text-primary"></i> Contact Us
+                      <i className="fa-solid fa-envelope me-2 d-lg-none text-primary"></i> {t("nav.contact")}
                     </Link>
                   </li>
                 </ul>
@@ -200,12 +202,24 @@ export default function Header() {
             )}
 
             <div className="right-header order-2 flex-shrink-0">
-              <ul className="align-self-stretch d-flex align-items-center m-0 p-0 list-unstyled">
+              <ul className="align-self-stretch d-flex align-items-center m-0 p-0 list-unstyled" style={{ gap: "8px" }}>
+                <li>
+                  <button
+                    type="button"
+                    onClick={toggleLang}
+                    className="btn btn-sm btn-light border rounded-pill px-2 px-sm-3 py-1 fw-semibold d-inline-flex align-items-center"
+                    style={{ fontSize: "12.5px", borderColor: "#cbd5e1", color: "#1e293b", gap: "5px", height: "36px" }}
+                    title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
+                  >
+                    <i className="fa-solid fa-globe text-primary" style={{ fontSize: "12px" }}></i>
+                    <span>{lang === "ar" ? "EN" : "عربي"}</span>
+                  </button>
+                </li>
                 {isLoggedIn && (
-                <li className="me-2">
+                <li>
                   <a href="/create-event" className="create-btn btn-hover" onClick={handleCreateEventClick}>
                     <i className="fa-solid fa-plus me-1"></i>
-                    <span>Create Event</span>
+                    <span>{t("nav.createEvent")}</span>
                   </a>
                 </li>
                 )}
@@ -214,17 +228,17 @@ export default function Header() {
                     <button
                       onClick={handleLogout}
                       className="logout-btn"
-                      title="Logout"
+                      title={t("nav.logout")}
                     >
                       <i className="fa-solid fa-right-from-bracket me-1"></i>
-                      <span>Logout</span>
+                      <span>{t("nav.logout")}</span>
                     </button>
                   </li>
                 ) : (
                   <li>
                     <Link href="/login" className="create-btn btn-hover">
                       <i className="fa-solid fa-user me-1"></i>
-                      <span>Login</span>
+                      <span>{t("nav.login")}</span>
                     </Link>
                   </li>
                 )}

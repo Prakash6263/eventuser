@@ -1,6 +1,7 @@
 import Script from "next/script";
 import Preloader from "./components/Preloader";
 import AuthProvider from "./components/AuthProvider";
+import { LanguageProvider } from "./context/LanguageContext";
 import "./globals.css";
 
 export const metadata = {
@@ -35,7 +36,9 @@ export default function RootLayout({ children }) {
       <body className="d-flex flex-column min-vh-100" suppressHydrationWarning>
         <Preloader />
         <AuthProvider>
-          {children}
+          <LanguageProvider>
+            {children}
+          </LanguageProvider>
         </AuthProvider>
         <Script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" strategy="beforeInteractive" />
         <Script src="/js/jquery.min.js" strategy="beforeInteractive" />
