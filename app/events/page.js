@@ -9,10 +9,12 @@ import SafeImage from "../components/SafeImage";
 import { getEventGroupChatApi } from "../services/chatApi";
 import { getEventMediaApi } from "../services/eventApi";
 import { handleAuthFailure, isAuthFailureResponse, getUser } from "../services/apiClient";
+import { useLanguage } from "../context/LanguageContext";
 import EventMediaModal from "../components/EventMediaModal";
 
 export default function EventsPage() {
   const router = useRouter();
+  const { t } = useLanguage();
 
   // Dynamic state
   const [events, setEvents] = useState([]);
@@ -386,7 +388,7 @@ export default function EventsPage() {
 
   const checkEventAccess = (evt) => {
     if (!evt || !evt.rawEvent) return { hasAccess: false, reason: "Event details not found." };
-    
+
     // Check if user is logged in
     const user = getUser();
     const currentUserId = user?._id || user?.id || "";
@@ -426,8 +428,8 @@ export default function EventsPage() {
     if (Array.isArray(evt.rawEvent.contactList)) {
       const match = evt.rawEvent.contactList.find(
         (c) => (currentUserId && String(c._id || c.userId) === String(currentUserId)) ||
-               (user?.email && c.email && c.email.toLowerCase() === user.email.toLowerCase()) ||
-               (user?.mobile && c.mobile && c.mobile === user.mobile)
+          (user?.email && c.email && c.email.toLowerCase() === user.email.toLowerCase()) ||
+          (user?.mobile && c.mobile && c.mobile === user.mobile)
       );
       if (match) {
         const status = (match.status || "").toLowerCase();
@@ -444,7 +446,7 @@ export default function EventsPage() {
     const evStatus = (evt.status || "").toLowerCase();
     const rawEvtStatus = (evt.rawEvent?.status || "").toLowerCase();
     if (["accepted", "ongoing", "approved", "ongoingevent", "completed", "upcoming"].includes(evStatus) ||
-        ["ongoingevent", "completed", "ongoing"].includes(rawEvtStatus)) {
+      ["ongoingevent", "completed", "ongoing"].includes(rawEvtStatus)) {
       return { hasAccess: true, isCreator: false };
     }
 
@@ -455,7 +457,7 @@ export default function EventsPage() {
   const handleOpenChat = async (evt, e) => {
     e.stopPropagation();
     const access = checkEventAccess(evt);
-    
+
     if (!access.hasAccess) {
       setActiveChatEvent({
         ...evt,
@@ -544,7 +546,7 @@ export default function EventsPage() {
       ];
       const randomMsg = responses[Math.floor(Math.random() * responses.length)];
       const organizerName = activeChatEvent?.rawEvent.eventcreator?.fullName || "Organizer";
-      
+
       const reply = {
         id: Date.now() + 1,
         sender: organizerName,
@@ -561,7 +563,7 @@ export default function EventsPage() {
   const handleOpenGallery = (evt, e) => {
     e.stopPropagation();
     const access = checkEventAccess(evt);
-    
+
     if (!access.hasAccess) {
       setActiveGalleryEvent({
         ...evt,
@@ -632,39 +634,39 @@ export default function EventsPage() {
               </div>
             ) : (
               <div className="row">
-                
+
                 {/* Filter Sidebar - Left Column */}
                 <div className="col-lg-3 col-md-4 mb-4">
                   <div className="sidebar bg-white p-4 border rounded-3 shadow-sm">
                     <div className="d-flex justify-content-between align-items-center mb-3">
                       <div className="d-flex align-items-center gap-2">
                         <i className="bi bi-funnel-fill text-primary"></i>
-                        <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px" }}>Filter Events</h5>
+                        <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px" }}>{t("events.filterEvents")}</h5>
                       </div>
                       {(filterMyEvent || filterDate || filterStatus || calendarSelectedDate) && (
                         <button className="btn btn-link text-primary p-0 border-0 text-decoration-none small fw-bold" onClick={handleResetFilters}>
-                          Reset All
+                          {t("events.resetAll")}
                         </button>
                       )}
                     </div>
                     <hr className="mt-1 mb-4" />
 
                     <div className="mb-3">
-                      <label className="filter-label mb-2 fw-semibold text-dark small">Event Scope</label>
-                      <select 
+                      <label className="filter-label mb-2 fw-semibold text-dark small">{t("events.scope")}</label>
+                      <select
                         className="form-select form-select-sm py-2"
                         value={filterMyEvent}
                         onChange={(e) => setFilterMyEvent(e.target.value)}
                       >
-                        <option value="">All Events (All)</option>
-                        <option value="true">Organized by Me</option>
-                        <option value="false">Invitations (Joined)</option>
+                        <option value="">{t("events.scopeAll")}</option>
+                        <option value="true">{t("events.scopeMine")}</option>
+                        <option value="false">{t("events.scopeInvited")}</option>
                       </select>
                     </div>
 
                     <div className="mb-3">
                       <div className="d-flex justify-content-between align-items-center mb-2">
-                        <label className="filter-label fw-semibold text-dark small m-0">Date <span className="text-muted fw-normal">(Optional)</span></label>
+                        <label className="filter-label fw-semibold text-dark small m-0">{t("events.date")}</label>
                         {filterDate && (
                           <button
                             type="button"
@@ -676,7 +678,7 @@ export default function EventsPage() {
                               fetchFilteredEvents(filterMyEvent, "", filterStatus);
                             }}
                           >
-                            Clear Date
+                            {t("events.clearDate")}
                           </button>
                         )}
                       </div>
@@ -694,7 +696,7 @@ export default function EventsPage() {
 
                     <div className="mb-4">
                       <label className="filter-label mb-2 fw-semibold text-dark small">Status</label>
-                      <select 
+                      <select
                         className="form-select form-select-sm py-2"
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value)}
@@ -802,22 +804,22 @@ export default function EventsPage() {
                                 height: "38px",
                                 width: isSelected ? "46px" : "36px",
                                 padding: 0,
-                                background: isSelected 
-                                  ? "#2563eb" 
-                                  : hasEvent 
-                                    ? "#eff6ff" 
+                                background: isSelected
+                                  ? "#2563eb"
+                                  : hasEvent
+                                    ? "#eff6ff"
                                     : "transparent",
-                                color: isSelected 
-                                  ? "#ffffff" 
-                                  : hasEvent 
-                                    ? "#1d4ed8" 
-                                    : day.isCurrentMonth 
-                                      ? "#1f2937" 
+                                color: isSelected
+                                  ? "#ffffff"
+                                  : hasEvent
+                                    ? "#1d4ed8"
+                                    : day.isCurrentMonth
+                                      ? "#1f2937"
                                       : "#d1d5db",
-                                border: isSelected 
-                                  ? "1px solid #1d4ed8" 
-                                  : hasEvent 
-                                    ? "1px solid #bfdbfe" 
+                                border: isSelected
+                                  ? "1px solid #1d4ed8"
+                                  : hasEvent
+                                    ? "1px solid #bfdbfe"
                                     : "1px solid transparent",
                                 borderRadius: isSelected ? "12px" : "50%",
                                 fontWeight: isSelected ? 700 : hasEvent ? 600 : 500,
@@ -830,13 +832,13 @@ export default function EventsPage() {
                             >
                               <span style={{ fontSize: "13px", lineHeight: "1" }}>{day.date.getDate()}</span>
                               {hasEvent && !isSelected && (
-                                <span 
-                                  style={{ 
-                                    width: "4px", 
-                                    height: "4px", 
-                                    borderRadius: "50%", 
-                                    backgroundColor: "#2563eb", 
-                                    marginTop: "2px" 
+                                <span
+                                  style={{
+                                    width: "4px",
+                                    height: "4px",
+                                    borderRadius: "50%",
+                                    backgroundColor: "#2563eb",
+                                    marginTop: "2px"
                                   }}
                                 ></span>
                               )}
@@ -870,7 +872,7 @@ export default function EventsPage() {
                       {events.map((evt) => (
                         <div key={evt.id} className="col-xl-4 col-lg-4 col-md-6 mb-4">
                           <div className="main-card h-100 d-flex flex-column justify-content-between overflow-hidden shadow-sm" style={{ cursor: "pointer" }} onClick={() => handleViewEventDetails(evt)}>
-                            
+
                             {/* Card Media Header */}
                             <div>
                               <div className="event-thumbnail" style={{ height: "180px", overflow: "hidden", position: "relative" }}>
@@ -888,16 +890,16 @@ export default function EventsPage() {
                                 <span className="bookmark-icon" title="Bookmark"></span>
 
                                 {/* Floating Premium Chat and Gallery Action Buttons */}
-                                <span 
-                                  className="position-absolute d-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm border" 
+                                <span
+                                  className="position-absolute d-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm border"
                                   style={{ left: "15px", top: "15px", width: "36px", height: "36px", cursor: "pointer", zIndex: 10 }}
                                   title="Event Chat"
                                   onClick={(e) => handleOpenChat(evt, e)}
                                 >
                                   <i className="bi bi-chat-dots-fill text-primary" style={{ fontSize: "15px" }}></i>
                                 </span>
-                                <span 
-                                  className="position-absolute d-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm border" 
+                                <span
+                                  className="position-absolute d-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm border"
                                   style={{ left: "56px", top: "15px", width: "36px", height: "36px", cursor: "pointer", zIndex: 10 }}
                                   title="Event Gallery"
                                   onClick={(e) => handleOpenGallery(evt, e)}
@@ -905,7 +907,7 @@ export default function EventsPage() {
                                   <i className="bi bi-images text-success" style={{ fontSize: "15px" }}></i>
                                 </span>
                               </div>
-                              
+
                               {/* Card Text Content */}
                               <div className="event-content p-3.5">
                                 <div className="d-flex justify-content-between align-items-center mb-2">
@@ -964,7 +966,7 @@ export default function EventsPage() {
         <div className="modal fade show d-block" style={{ background: "rgba(5, 2, 62, 0.6)", backdropFilter: "blur(4px)", zIndex: 1050 }}>
           <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable" style={{ maxWidth: "500px" }}>
             <div className="modal-content border-0 rounded-4 shadow-lg overflow-hidden" style={{ height: "550px" }}>
-              
+
               {/* Header */}
               <div className="modal-header border-bottom py-3 px-4 d-flex justify-content-between align-items-center bg-primary text-white">
                 <div className="d-flex align-items-center gap-2">
@@ -980,9 +982,9 @@ export default function EventsPage() {
                     </span>
                   </div>
                 </div>
-                <button 
-                  type="button" 
-                  className="btn text-white border-0 p-0" 
+                <button
+                  type="button"
+                  className="btn text-white border-0 p-0"
                   onClick={() => setActiveChatEvent(null)}
                   style={{ background: "none", fontSize: "18px", color: "#fff", cursor: "pointer", opacity: 0.8 }}
                 >
@@ -1010,7 +1012,7 @@ export default function EventsPage() {
                   <div className="d-flex flex-column h-100 justify-content-between">
                     <div>
                       <h6 className="fw-bold text-dark mb-3" style={{ fontSize: "14px" }}>Members List</h6>
-                      
+
                       <div className="d-flex flex-column gap-2">
                         {chatGroupData && Array.isArray(chatGroupData.members) && chatGroupData.members.length > 0 ? (
                           chatGroupData.members.map((member) => (
@@ -1018,9 +1020,9 @@ export default function EventsPage() {
                               <div className="d-flex align-items-center gap-3 overflow-hidden">
                                 <div className="flex-shrink-0">
                                   {member.profilePic ? (
-                                    <img 
-                                      src={member.profilePic} 
-                                      alt={member.fullName} 
+                                    <img
+                                      src={member.profilePic}
+                                      alt={member.fullName}
                                       className="rounded-circle object-fit-cover"
                                       style={{ width: "40px", height: "40px" }}
                                     />
@@ -1058,8 +1060,8 @@ export default function EventsPage() {
                     </div>
 
                     {/* Group Chat Trigger Button */}
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       className="btn btn-primary w-100 rounded-pill py-2.5 fw-bold mt-4 shadow"
                       disabled={!chatGroupData?._id}
                       onClick={() => {
@@ -1083,8 +1085,8 @@ export default function EventsPage() {
                         <div key={msg.id} className={`d-flex gap-2.5 ${msg.isSelf ? "justify-content-end flex-row-reverse" : "justify-content-start"}`}>
                           {!msg.isSelf && (
                             <div className="flex-shrink-0">
-                              <img 
-                                src={msg.profilePic || "https://st2.depositphotos.com/1006318/5909/v/450/depositphotos_59094701-stock-illustration-businessman-profile-icon.jpg"} 
+                              <img
+                                src={msg.profilePic || "https://st2.depositphotos.com/1006318/5909/v/450/depositphotos_59094701-stock-illustration-businessman-profile-icon.jpg"}
                                 alt={msg.sender}
                                 className="rounded-circle object-fit-cover"
                                 style={{ width: "32px", height: "32px" }}
@@ -1108,9 +1110,9 @@ export default function EventsPage() {
               {/* Message Input Footer (Conversation Mode Only) */}
               {chatMode === "conversation" && !chatLoading && (
                 <form className="modal-footer p-2 bg-white border-top d-flex gap-2 align-items-center" onSubmit={handleSendMessage}>
-                  <input 
-                    type="text" 
-                    className="form-control rounded-pill px-3 py-2" 
+                  <input
+                    type="text"
+                    className="form-control rounded-pill px-3 py-2"
                     placeholder="Type a message..."
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}

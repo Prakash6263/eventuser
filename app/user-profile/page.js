@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { authService } from "../services/authService";
+import { useLanguage } from "../context/LanguageContext";
 import Swal from "sweetalert2";
 
 export default function UserProfilePage() {
   const router = useRouter();
+  const { t } = useLanguage();
 
   // Active tab state: "profile" | "password"
   const [activeTab, setActiveTab] = useState("profile");
@@ -188,7 +190,7 @@ export default function UserProfilePage() {
             <div className="row justify-content-center">
               <div className="col-xl-8 col-lg-8 col-md-10 text-center">
                 <div className="hero-banner-content">
-                  <h2 className="text-white fw-bold">My Account</h2>
+                  <h2 className="text-white fw-bold">{t("profile.myAccount")}</h2>
                 </div>
               </div>
             </div>
@@ -237,7 +239,7 @@ export default function UserProfilePage() {
                         style={{ display: "none" }}
                       />
                     </div>
-                    <h5 className="fw-bold">{fullName || "User Profile"}</h5>
+                    <h5 className="fw-bold">{fullName || t("profile.userProfile")}</h5>
                     <p className="text-muted small mb-0">{email}</p>
                   </div>
 
@@ -248,7 +250,7 @@ export default function UserProfilePage() {
                         className={`btn text-start w-100 p-3 rounded-2 text-decoration-none fw-semibold border-0 ${activeTab === "profile" ? "btn-primary text-white" : "btn-light text-muted"}`}
                         style={{ backgroundColor: activeTab === "profile" ? "#5b67f1" : "#f8f9fa" }}
                       >
-                        <i className="fa fa-user me-2"></i> My Profile
+                        <i className="fa fa-user me-2"></i> {t("profile.title")}
                       </button>
                     </li>
                     <li className="mb-2">
@@ -257,7 +259,7 @@ export default function UserProfilePage() {
                         className={`btn text-start w-100 p-3 rounded-2 text-decoration-none fw-semibold border-0 ${activeTab === "password" ? "btn-primary text-white" : "btn-light text-muted"}`}
                         style={{ backgroundColor: activeTab === "password" ? "#5b67f1" : "#f8f9fa" }}
                       >
-                        <i className="fa fa-lock me-2"></i> Change Password
+                        <i className="fa fa-lock me-2"></i> {t("profile.changePassword")}
                       </button>
                     </li>
                     <li className="mb-2">

@@ -56,7 +56,35 @@ const TRANSLATIONS = {
     "chat.typeMessage": "Type your message to the group...",
     "chat.members": "Members",
     "profile.title": "My Profile",
+    "profile.myAccount": "My Account",
+    "profile.userProfile": "User Profile",
     "profile.changePassword": "Change Password",
+    "profile.settings": "Settings",
+
+    // Tabs & Filters
+    "tab.All": "All",
+    "tab.Pending": "Pending",
+    "tab.Accepted": "Accepted",
+    "tab.Rejected": "Rejected",
+    "tab.Draft": "Draft",
+    "tab.Upcoming": "Upcoming",
+    "tab.Completed": "Completed",
+    "tab.Expired": "Expired",
+    "tab.Canceled": "Canceled",
+    "events.noneMatching": "No events found matching this status.",
+    "events.filterEvents": "Filter Events",
+    "events.resetAll": "Reset All",
+    "events.scope": "Event Scope",
+    "events.scopeAll": "All Events (All)",
+    "events.scopeMine": "Organized by Me",
+    "events.scopeInvited": "Invitations (Joined)",
+    "events.date": "Date",
+    "events.clearDate": "Clear Date",
+
+    // Auth
+    "auth.email": "Email",
+    "auth.mobileNumber": "Mobile Number",
+    "auth.verifyNow": "Verify Account Now",
   },
   ar: {
     // Navigation & Footer
@@ -111,7 +139,35 @@ const TRANSLATIONS = {
     "chat.typeMessage": "اكتب رسالتك للمجموعة...",
     "chat.members": "الأعضاء",
     "profile.title": "ملفي الشخصي",
+    "profile.myAccount": "حسابي",
+    "profile.userProfile": "الملف الشخصي",
     "profile.changePassword": "تغيير كلمة المرور",
+    "profile.settings": "الإعدادات",
+
+    // Tabs & Filters
+    "tab.All": "الكل",
+    "tab.Pending": "قيد الانتظار",
+    "tab.Accepted": "مقبول",
+    "tab.Rejected": "مرفوض",
+    "tab.Draft": "مسودة",
+    "tab.Upcoming": "قادم",
+    "tab.Completed": "مكتمل",
+    "tab.Expired": "منتهي",
+    "tab.Canceled": "ملغي",
+    "events.noneMatching": "لم يتم العثور على فعاليات مطابقة لهذه الحالة.",
+    "events.filterEvents": "تصفية الفعاليات",
+    "events.resetAll": "إعادة تعيين الكل",
+    "events.scope": "نطاق الفعاليات",
+    "events.scopeAll": "جميع الفعاليات",
+    "events.scopeMine": "التي أنشأتها",
+    "events.scopeInvited": "الدعوات (المنضم إليها)",
+    "events.date": "التاريخ",
+    "events.clearDate": "مسح التاريخ",
+
+    // Auth
+    "auth.email": "البريد الإلكتروني",
+    "auth.mobileNumber": "رقم الجوال",
+    "auth.verifyNow": "تفعيل الحساب الآن",
   },
 };
 
@@ -170,3 +226,4 @@ export function LanguageProvider({ children }) {
 export function useLanguage() {
   return useContext(LanguageContext);
 }
+

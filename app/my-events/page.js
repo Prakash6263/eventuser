@@ -8,9 +8,11 @@ import Footer from "../components/Footer";
 import SafeImage from "../components/SafeImage";
 import { getMyCreatedEventsApi, getMyJoinedEventsApi, getMyInvitationsApi } from "../services/eventApi";
 import { authService } from "../services/authService";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function MyEventsPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState("All");
   const [events, setEvents] = useState([]);
   const [profile, setProfile] = useState(null);
@@ -220,7 +222,7 @@ export default function MyEventsPage() {
             <div className="row justify-content-center">
               <div className="col-xl-8 col-lg-8 col-md-10">
                 <div className="hero-banner-content text-center">
-                  <h2 className="fw-bold mb-0">My Account</h2>
+                  <h2 className="fw-bold mb-0">{t("profile.myAccount")}</h2>
                 </div>
               </div>
             </div>
@@ -245,37 +247,37 @@ export default function MyEventsPage() {
                         style={{ objectFit: "cover" }}
                       />
                     </div>
-                    <h5 className="fw-bold">{profile?.fullName || "Loading..."}</h5>
+                    <h5 className="fw-bold">{profile?.fullName || t("common.loading")}</h5>
                   </div>
                   <ul className="user-profile-sidebar-list list-unstyled m-0">
                     <li className="mb-2">
                       <Link className="d-block p-3 rounded-2 text-decoration-none fw-semibold text-muted" href="/user-profile">
-                        <i className="fa fa-user me-2"></i> My Profile
+                        <i className="fa fa-user me-2"></i> {t("profile.title")}
                       </Link>
                     </li>
                     <li className="mb-2">
                       <Link className="active d-block p-3 rounded-2 text-decoration-none fw-semibold" href="/my-events">
-                        <i className="fa fa-layer-group me-2"></i> My Events
+                        <i className="fa fa-layer-group me-2"></i> {t("nav.myEvents")}
                       </Link>
                     </li>
                     <li className="mb-2">
                       <Link className="d-block p-3 rounded-2 text-decoration-none fw-semibold text-muted" href="/my-reservations">
-                        <i className="fa fa-calendar me-2"></i> My Reservations
+                        <i className="fa fa-calendar me-2"></i> {t("nav.myReservations")}
                       </Link>
                     </li>
                     <li className="mb-2">
                       <Link className="d-block p-3 rounded-2 text-decoration-none fw-semibold text-muted" href="/notifications">
-                        <i className="fa fa-bell me-2"></i> Notifications
+                        <i className="fa fa-bell me-2"></i> {t("notif.title")}
                       </Link>
                     </li>
                     <li className="mb-2">
                       <Link className="d-block p-3 rounded-2 text-decoration-none fw-semibold text-muted" href="#">
-                        <i className="fa fa-gear me-2"></i> Settings
+                        <i className="fa fa-gear me-2"></i> {t("profile.settings")}
                       </Link>
                     </li>
                     <li>
                       <Link className="d-block p-3 rounded-2 text-decoration-none fw-semibold text-muted" href="/login">
-                        <i className="fa fa-sign-out me-2"></i> Logout
+                        <i className="fa fa-sign-out me-2"></i> {t("nav.logout")}
                       </Link>
                     </li>
                   </ul>
@@ -290,7 +292,7 @@ export default function MyEventsPage() {
                     <div className="d-flex flex-column gap-3">
                       <div className="d-flex align-items-center justify-content-between">
                         <h4 className="user-profile-card-title fw-bold m-0 text-nowrap" style={{ fontSize: "19px" }}>
-                          My Events
+                          {t("events.myEvents")}
                         </h4>
                         <span className="text-muted small">{filteredEvents.length} {filteredEvents.length === 1 ? "event" : "events"}</span>
                       </div>
@@ -316,7 +318,7 @@ export default function MyEventsPage() {
                             style={{ fontSize: "12.5px", whiteSpace: "nowrap", padding: "6px 14px" }}
                             onClick={() => setActiveTab(tab)}
                           >
-                            {tab}
+                            {t(`tab.${tab}`, tab)}
                           </button>
                         ))}
                       </div>
@@ -338,7 +340,7 @@ export default function MyEventsPage() {
                     ) : filteredEvents.length === 0 ? (
                       <div className="text-center py-5">
                         <i className="fa-solid fa-calendar-xmark fs-2 text-muted mb-2"></i>
-                        <p className="text-muted mb-0">No events found matching this status.</p>
+                        <p className="text-muted mb-0">{t("events.noneMatching")}</p>
                       </div>
                     ) : (
                       <div className="row g-4">

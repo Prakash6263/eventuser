@@ -7,9 +7,11 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import CountryCodePicker from "../components/CountryCodePicker";
 import { authService } from "../services/authService";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [loginType, setLoginType] = useState("email"); // "email" or "mobile"
 
   // Email form state
@@ -178,7 +180,7 @@ export default function LoginPage() {
                     boxShadow: loginType === "email" ? "0 4px 12px rgba(91,103,241,0.3)" : "none",
                   }}
                 >
-                  Email
+                  {t("auth.email")}
                 </button>
               </div>
               <div className="col-6">
@@ -194,7 +196,7 @@ export default function LoginPage() {
                     boxShadow: loginType === "mobile" ? "0 4px 12px rgba(91,103,241,0.3)" : "none",
                   }}
                 >
-                  Mobile Number
+                  {t("auth.mobileNumber")}
                 </button>
               </div>
             </div>
@@ -213,7 +215,7 @@ export default function LoginPage() {
                       className="btn btn-sm btn-danger rounded-pill px-3 py-1 fw-bold text-white shadow-sm"
                       style={{ fontSize: "13px" }}
                     >
-                      <i className="fa-solid fa-shield-halved me-1"></i> Verify Account Now
+                      <i className="fa-solid fa-shield-halved me-1"></i> {t("auth.verifyNow")}
                     </Link>
                   </div>
                 )}
