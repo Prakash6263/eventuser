@@ -157,6 +157,24 @@ export default function Header() {
                       <i className="fa-solid fa-envelope me-2 d-lg-none text-primary"></i> {t("nav.contact")}
                     </Link>
                   </li>
+                  <li className="nav-item d-lg-none mt-2 pt-2 border-top">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        toggleLang();
+                        setOffcanvasOpen(false);
+                      }}
+                      className="nav-link btn btn-link text-start w-100 d-flex align-items-center justify-content-between text-decoration-none"
+                    >
+                      <span>
+                        <i className="fa-solid fa-globe me-2 text-primary"></i>
+                        {lang === "ar" ? "Language: العربية" : "Language: English"}
+                      </span>
+                      <span className="badge rounded-pill bg-primary-subtle text-primary px-2 py-1" style={{ fontSize: "11px" }}>
+                        {lang === "ar" ? "EN" : "عربي"}
+                      </span>
+                    </button>
+                  </li>
                 </ul>
               </div>
               <div className="offcanvas-footer">
@@ -203,11 +221,11 @@ export default function Header() {
 
             <div className="right-header order-2 flex-shrink-0">
               <ul className="align-self-stretch d-flex align-items-center m-0 p-0 list-unstyled" style={{ gap: "8px" }}>
-                <li>
+                <li className="d-none d-lg-block">
                   <button
                     type="button"
                     onClick={toggleLang}
-                    className="btn btn-sm btn-light border rounded-pill px-2 px-sm-3 py-1 fw-semibold d-inline-flex align-items-center"
+                    className="btn btn-sm btn-light border rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center"
                     style={{ fontSize: "12.5px", borderColor: "#cbd5e1", color: "#1e293b", gap: "5px", height: "36px" }}
                     title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
                   >
