@@ -925,57 +925,54 @@ export default function MyReservationsPage() {
                   )}
 
                   {/* Dashboard Welcome Header */}
-                  <div className="res-dashboard-header">
+                  <div className="welcome-section">
                     <div>
-                      <h2 className="res-dashboard-title">My Reservations</h2>
-                      <p className="res-dashboard-sub">View and manage all your event reservations, guests, and passes in one place.</p>
+                      <h2>My Reservation</h2>
+                      <p>View and manage all your event reservations in one place.</p>
                     </div>
                   </div>
 
                   {/* Counters Section */}
-                  <div className="row g-2 g-md-3 mb-3 mb-md-4">
-                    {/* Counter 1: Upcoming */}
-                    <div className="col-4 col-md-4">
-                      <div className="res-stat-card stat-upcoming">
-                        <div className="res-stat-icon-wrap">
-                          <i className="bi bi-calendar2-check"></i>
+                  <div className="row g-3 mb-3">
+                    <div className="col-md-4">
+                      <div className="reserve-card">
+                        <div className="reserve-icon">
+                          <i className="bi bi-calendar-check"></i>
                         </div>
                         <div>
-                          <div className="res-stat-number">{String(upcomingCount).padStart(2, "0")}</div>
-                          <div className="res-stat-label">Upcoming Reservations</div>
+                          <h4>{String(upcomingCount).padStart(2, "0")}</h4>
+                          <p>Upcoming Reservations</p>
                         </div>
                       </div>
                     </div>
 
-                    {/* Counter 2: Completed */}
-                    <div className="col-4 col-md-4">
-                      <div className="res-stat-card stat-completed">
-                        <div className="res-stat-icon-wrap">
+                    <div className="col-md-4">
+                      <div className="reserve-card">
+                        <div className="reserve-icon">
                           <i className="bi bi-check-circle"></i>
                         </div>
                         <div>
-                          <div className="res-stat-number">{String(completedCount).padStart(2, "0")}</div>
-                          <div className="res-stat-label">Completed Reservations</div>
+                          <h4>{String(completedCount).padStart(2, "0")}</h4>
+                          <p>Completed Reservations</p>
                         </div>
                       </div>
                     </div>
 
-                    {/* Counter 3: Cancelled */}
-                    <div className="col-4 col-md-4">
-                      <div className="res-stat-card stat-cancelled">
-                        <div className="res-stat-icon-wrap">
+                    <div className="col-md-4">
+                      <div className="reserve-card">
+                        <div className="reserve-icon">
                           <i className="bi bi-x-circle"></i>
                         </div>
                         <div>
-                          <div className="res-stat-number">{String(cancelledCount).padStart(2, "0")}</div>
-                          <div className="res-stat-label">Cancelled Reservations</div>
+                          <h4>{String(cancelledCount).padStart(2, "0")}</h4>
+                          <p>Cancelled Reservations</p>
                         </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Search Section */}
-                  <div className="mb-4">
+                  <div className="mb-3">
                     <div className="res-search-input-wrap">
                       <span className="res-search-icon">
                         <i className="bi bi-search"></i>
@@ -995,126 +992,141 @@ export default function MyReservationsPage() {
                     {loading ? (
                       <BrandLoader label="Loading your reservations..." minHeight="300px" />
                     ) : filteredReservations.length > 0 ? (
-                      filteredReservations.map((res) => (
-                        <div key={res.id} className="modern-reservation-card" data-search={`${res.eventTitle.toLowerCase()} ${res.id.toLowerCase()}`}>
-                          <div className="modern-reservation-body">
-                            <div className="row align-items-center g-3">
-                              {/* Event Image */}
-                              <div className="col-lg-auto">
-                                <div className="modern-event-thumb">
-                                  <SafeImage
-                                    src={res.img}
-                                    alt={res.eventTitle}
-                                    variant="reservation"
-                                    fallbackLabel={res.eventTitle}
-                                    fallbackSubLabel="Reservation"
-                                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                                  />
-                                </div>
-                              </div>
+                      filteredReservations.map((res) => {
+                        const isCancelled = res.status === "Cancelled" || res.status === "Rejected";
+                        const isCompleted = res.status === "Completed";
+                        const badgeClass = isCancelled
+                          ? "status-cancelled"
+                          : isCompleted
+                          ? "status-completed"
+                          : "status-confirmed";
+                        const badgeIcon = isCancelled ? "bi-x-circle" : "bi-check-circle";
 
-                              {/* Event Details */}
-                              <div className="col-lg">
-                                <div className="event-info">
-                                  <div className="mb-2">
-                                    <span className={`res-status-pill ${res.hasReservation && res.status !== "Cancelled" && res.status !== "Rejected" ? "pill-confirmed" : "pill-cancelled"}`}>
-                                      <span className="res-status-dot"></span>
-                                      {res.status === "Reservation Confirmed" ? "Confirmed" : res.status}
-                                    </span>
-                                  </div>
-                                  <h5 className="modern-event-title">{res.eventTitle}</h5>
-                                  <div className="modern-event-meta-line">
-                                    <i className="bi bi-calendar3 text-primary"></i>
-                                    <span>{res.eventDate}</span>
-                                  </div>
-                                  <div className="modern-event-meta-line">
-                                    <i className="bi bi-clock text-secondary"></i>
-                                    <span>{res.eventStartTime} - {res.eventEndTime}</span>
-                                  </div>
-                                  <div className="modern-event-meta-line">
-                                    <i className="bi bi-geo-alt text-danger"></i>
-                                    <span>{res.venue}</span>
+                        return (
+                          <div
+                            key={res.id}
+                            className="reservation-card"
+                            data-search={`${res.eventTitle.toLowerCase()} ${res.id.toLowerCase()}`}
+                          >
+                            <div className="reservation-main">
+                              <div className="row align-items-center g-3">
+                                <div className="col-lg-auto">
+                                  <div className="event-image1">
+                                    <SafeImage
+                                      src={res.img}
+                                      alt={res.eventTitle}
+                                      variant="reservation"
+                                      fallbackLabel={res.eventTitle}
+                                      fallbackSubLabel="Reservation"
+                                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                                    />
                                   </div>
                                 </div>
-                              </div>
 
-                              {/* Action buttons */}
-                              <div className="col-12 col-lg-auto">
-                                <div className="res-actions-grid d-flex flex-wrap gap-2">
-                                  <button
-                                    className="res-btn-view"
-                                    onClick={() => handleViewDetails(res)}
-                                  >
-                                    <i className="bi bi-eye"></i> View
-                                  </button>
-                                  <button
-                                    className="res-btn-secondary"
-                                    onClick={() => {
-                                      const rawRes = res.rawItem || {};
-                                      const mObj = rawRes.merchantId || rawRes.makeReservation?.merchantId;
-                                      const mId = (typeof mObj === "object" ? mObj?._id : mObj) || "68c286d5a6251e9e18485481";
-                                      const mName = encodeURIComponent(res.eventTitle || "Restaurant");
-                                      router.push(`/merchant-chat?eventId=${res.eventId || res.id}&merchantId=${mId}&merchantName=${mName}`);
-                                    }}
-                                  >
-                                    <i className="bi bi-chat-dots"></i> Chat
-                                  </button>
-                                  {res.hasReservation && (
-                                    <>
-                                      <button
-                                        className="res-btn-secondary"
-                                        onClick={() => handleModifyClick(res)}
-                                        disabled={res.status === "Cancelled" || res.status === "Rejected"}
-                                        style={res.status === "Cancelled" || res.status === "Rejected" ? { opacity: 0.5, cursor: "not-allowed" } : {}}
-                                      >
-                                        <i className="bi bi-pencil-square"></i> Modify
-                                      </button>
-                                      <button
-                                        className="res-btn-secondary"
-                                        onClick={() => handleResend(res)}
-                                        disabled={res.status === "Cancelled" || res.status === "Rejected"}
-                                        style={res.status === "Cancelled" || res.status === "Rejected" ? { opacity: 0.5, cursor: "not-allowed" } : {}}
-                                      >
-                                        <i className="bi bi-send"></i> Resend
-                                      </button>
-                                      <button
-                                        className="res-btn-cancel"
-                                        onClick={() => handleCancelClick(res)}
-                                        disabled={res.status === "Cancelled" || res.status === "Rejected"}
-                                      >
-                                        <i className="bi bi-x-circle"></i> Cancel
-                                      </button>
-                                    </>
-                                  )}
+                                <div className="col-lg">
+                                  <div className="event-info">
+                                    <div className="mb-2">
+                                      <span className={`status-badge ${badgeClass}`}>
+                                        <i className={`bi ${badgeIcon}`}></i>{" "}
+                                        {res.status === "Reservation Confirmed" ? "Confirmed" : res.status}
+                                      </span>
+                                    </div>
+                                    <h5>{res.eventTitle}</h5>
+                                    <p>
+                                      <i className="bi bi-calendar3"></i>
+                                      {res.eventDate}
+                                    </p>
+                                    <p>
+                                      <i className="bi bi-clock"></i>
+                                      {res.eventStartTime} - {res.eventEndTime}
+                                    </p>
+                                    <p>
+                                      <i className="bi bi-geo-alt"></i>
+                                      {res.venue}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="col-lg-auto">
+                                  <div className="reservation-actions d-flex flex-wrap gap-2">
+                                    <button
+                                      className="btn-view"
+                                      onClick={() => handleViewDetails(res)}
+                                    >
+                                      View Details
+                                    </button>
+                                    <button
+                                      className="btn-qr"
+                                      onClick={() => {
+                                        const rawRes = res.rawItem || {};
+                                        const mObj = rawRes.merchantId || rawRes.makeReservation?.merchantId;
+                                        const mId = (typeof mObj === "object" ? mObj?._id : mObj) || "68c286d5a6251e9e18485481";
+                                        const mName = encodeURIComponent(res.eventTitle || "Restaurant");
+                                        router.push(`/merchant-chat?eventId=${res.eventId || res.id}&merchantId=${mId}&merchantName=${mName}`);
+                                      }}
+                                    >
+                                      <i className="bi bi-chat-dots me-1"></i>
+                                      Chat
+                                    </button>
+                                    {res.hasReservation && (
+                                      <>
+                                        <button
+                                          className="btn-qr"
+                                          onClick={() => handleModifyClick(res)}
+                                          disabled={isCancelled}
+                                          style={isCancelled ? { opacity: 0.5, cursor: "not-allowed" } : {}}
+                                        >
+                                          <i className="bi bi-pencil-square me-1"></i>
+                                          Modify
+                                        </button>
+                                        <button
+                                          className="btn-qr"
+                                          onClick={() => handleResend(res)}
+                                          disabled={isCancelled}
+                                          style={isCancelled ? { opacity: 0.5, cursor: "not-allowed" } : {}}
+                                        >
+                                          <i className="bi bi-send me-1"></i>
+                                          Resend
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
+                            </div>
+
+                            <div className="reservation-meta flex-wrap gap-3">
+                              <div className="meta-item">
+                                <span>Reservation ID</span>
+                                <strong>{res.id}</strong>
+                              </div>
+                              <div className="meta-item">
+                                <span>Guests</span>
+                                <strong>{res.guestsCount}</strong>
+                              </div>
+                              <div className="meta-item">
+                                <span>Reserved On</span>
+                                <strong>{res.reservedOn}</strong>
+                              </div>
+                              {res.hasReservation && (
+                                <button
+                                  className="btn-cancel"
+                                  onClick={() => handleCancelClick(res)}
+                                  disabled={isCancelled}
+                                  style={isCancelled ? { opacity: 0.5, cursor: "not-allowed" } : {}}
+                                >
+                                  Cancel Reservation
+                                </button>
+                              )}
                             </div>
                           </div>
-
-                          {/* Reservation Meta & Bottom Strip */}
-                          <div className="modern-card-footer">
-                            <div className="modern-footer-item">
-                              <span className="modern-footer-label">Reservation ID:</span>
-                              <span className="res-id-chip">{res.id}</span>
-                            </div>
-                            <div className="modern-footer-item">
-                              <i className="bi bi-people text-muted"></i>
-                              <span className="modern-footer-label">Guests:</span>
-                              <span className="modern-footer-val">{res.guestsCount}</span>
-                            </div>
-                            <div className="modern-footer-item">
-                              <i className="bi bi-clock-history text-muted"></i>
-                              <span className="modern-footer-label">Reserved On:</span>
-                              <span className="modern-footer-val">{res.reservedOn}</span>
-                            </div>
-                          </div>
-                        </div>
-                      ))
+                        );
+                      })
                     ) : (
-                      <div className="empty-state d-block text-center py-5 bg-white rounded-4 border">
-                        <i className="bi bi-calendar-x fs-1 text-muted mb-3 d-block"></i>
-                        <h5 className="fw-bold text-dark">No reservations found</h5>
-                        <p className="text-muted small mb-0">Try adjusting your search criteria.</p>
+                      <div className="empty-state d-block">
+                        <i className="bi bi-calendar-x d-block"></i>
+                        <h5>No reservations found</h5>
+                        <p>Try adjusting your search criteria.</p>
                       </div>
                     )}
                   </div>
