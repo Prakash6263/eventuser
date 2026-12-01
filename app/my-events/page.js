@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Header from "../components/Header";
@@ -15,7 +15,19 @@ export default function MyEventsPage() {
   const router = useRouter();
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState("All");
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreMenuRef = useRef(null);
   const [events, setEvents] = useState([]);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target)) {
+        setMoreOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -266,31 +278,87 @@ export default function MyEventsPage() {
                         </h4>
                         <span className="text-muted small">{filteredEvents.length} {filteredEvents.length === 1 ? "event" : "events"}</span>
                       </div>
-                      {/* Status Tabs Filter - Wraps cleanly on Desktop, Horizontal Scroll on Mobile */}
-                      <div
-                        className="d-flex align-items-center flex-nowrap flex-md-wrap overflow-x-auto py-1 no-scrollbar w-100"
-                        style={{
-                          gap: "8px",
-                          maxWidth: "100%",
-                          WebkitOverflowScrolling: "touch",
-                          scrollbarWidth: "none",
-                        }}
-                      >
-                        {["All", "Pending", "Accepted", "Rejected", "Draft", "Upcoming", "Completed", "Expired", "Canceled"].map((tab) => (
-                          <button
-                            key={tab}
-                            type="button"
-                            className={`btn btn-sm rounded-pill fw-semibold flex-shrink-0 transition shadow-xs ${
-                              activeTab === tab
-                                ? "btn-primary text-white"
-                                : "btn-outline-secondary text-secondary bg-light-subtle"
-                            }`}
-                            style={{ fontSize: "12.5px", whiteSpace: "nowrap", padding: "6px 14px" }}
-                            onClick={() => setActiveTab(tab)}
-                          >
-                            {t(`tab.${tab}`, tab)}
-                          </button>
-                        ))}
+                      {/* Status Tabs Filter + 3-Dot Overflow Dropdown */}
+                      <div className="d-flex align-items-center justify-content-between w-100" style={{ gap: "8px" }}>
+                        <div
+                          className="d-flex align-items-center flex-nowrap overflow-x-auto py-1 no-scrollbar"
+                          style={{
+                            gap: "8px",
+                            minWidth: 0,
+                            WebkitOverflowScrolling: "touch",
+                            scrollbarWidth: "none",
+                          }}
+                        >
+                          {["All", "Pending", "Accepted", "Upcoming", "Completed"].map((tab) => (
+                            <button
+                              key={tab}
+                              type="button"
+                              className={`btn btn-sm rounded-pill fw-semibold flex-shrink-0 transition shadow-xs ${
+                                activeTab === tab
+                                  ? "btn-primary text-white"
+                                  : "btn-outline-secondary text-secondary bg-light-subtle"
+                              }`}
+                              style={{ fontSize: "12.5px", whiteSpace: "nowrap", padding: "6px 14px" }}
+                              onClick={() => {
+                                setActiveTab(tab);
+                                setMoreOpen(false);
+                              }}
+                            >
+                              {t(`tab.${tab}`, tab)}
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* 3-Dot Overflow Menu */}
+                        <div ref={moreMenuRef} className="position-relative flex-shrink-0">
+                          {(() => {
+                            const overflowTabs = ["Rejected", "Draft", "Expired", "Canceled"];
+                            const isOverflowActive = overflowTabs.includes(activeTab);
+                            return (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => setMoreOpen((prev) => !prev)}
+                                  className={`btn btn-sm rounded-pill fw-semibold d-inline-flex align-items-center shadow-xs ${
+                                    isOverflowActive
+                                      ? "btn-primary text-white"
+                                      : "btn-outline-secondary text-secondary bg-light-subtle"
+                                  }`}
+                                  style={{ fontSize: "12.5px", padding: "6px 12px", gap: "6px", whiteSpace: "nowrap" }}
+                                  aria-expanded={moreOpen}
+                                  title="More status filters"
+                                >
+                                  <i className="bi bi-three-dots"></i>
+                                  {isOverflowActive && <span>{t(`tab.${activeTab}`, activeTab)}</span>}
+                                </button>
+
+                                {moreOpen && (
+                                  <div
+                                    className="position-absolute end-0 mt-2 bg-white border rounded-3 shadow-lg py-1"
+                                    style={{ minWidth: "160px", zIndex: 1030, borderColor: "#e2e8f0" }}
+                                  >
+                                    {overflowTabs.map((tab) => (
+                                      <button
+                                        key={tab}
+                                        type="button"
+                                        onClick={() => {
+                                          setActiveTab(tab);
+                                          setMoreOpen(false);
+                                        }}
+                                        className={`dropdown-item d-flex align-items-center justify-content-between px-3 py-2 small fw-semibold ${
+                                          activeTab === tab ? "text-primary bg-primary-subtle" : "text-dark"
+                                        }`}
+                                      >
+                                        <span>{t(`tab.${tab}`, tab)}</span>
+                                        {activeTab === tab && <i className="bi bi-check2"></i>}
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+                              </>
+                            );
+                          })()}
+                        </div>
                       </div>
                     </div>
                   </div>
