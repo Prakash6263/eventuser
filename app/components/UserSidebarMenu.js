@@ -10,6 +10,7 @@ export default function UserSidebarMenu() {
   const { t } = useLanguage();
 
   const items = [
+    { href: "/dashboard", label: "Dashboard", icon: "bi-speedometer2" },
     { href: "/my-events", label: t("nav.myEvents"), icon: "bi-grid-fill" },
     { href: "/user-profile", label: t("profile.title"), icon: "bi-person-fill" },
     {
