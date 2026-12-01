@@ -7,6 +7,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import SafeImage from "../components/SafeImage";
 import UserSidebarMenu from "../components/UserSidebarMenu";
+import BrandLoader from "../components/BrandLoader";
 import { getMerchantChatApi, sendMerchantChatMessageApi } from "../services/chatApi";
 import { getMerchantsByServiceApi } from "../services/eventApi";
 import { apiRequest } from "../services/apiClient";
@@ -518,9 +519,7 @@ export default function MerchantChatPage() {
     <Suspense
       fallback={
         <div className="d-flex align-items-center justify-content-center min-vh-100 bg-light">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading chat...</span>
-          </div>
+          <BrandLoader size={64} label="Loading chat..." minHeight="200px" />
         </div>
       }
     >

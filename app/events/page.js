@@ -11,6 +11,7 @@ import { getEventMediaApi } from "../services/eventApi";
 import { handleAuthFailure, isAuthFailureResponse, getUser } from "../services/apiClient";
 import { useLanguage } from "../context/LanguageContext";
 import EventMediaModal from "../components/EventMediaModal";
+import BrandLoader from "../components/BrandLoader";
 
 export default function EventsPage() {
   const router = useRouter();
@@ -850,12 +851,7 @@ export default function EventsPage() {
                   </div>
 
                   {loading ? (
-                    <div className="text-center py-5">
-                      <div className="spinner-border text-primary" role="status">
-                        <span className="visually-hidden">Loading events...</span>
-                      </div>
-                      <p className="text-muted mt-2 small">Loading events directory...</p>
-                    </div>
+                    <BrandLoader label="Loading events directory..." minHeight="260px" />
                   ) : error ? (
                     <div className="alert alert-danger border-0 rounded-3 p-3 text-center my-3" role="alert">
                       <i className="bi bi-exclamation-triangle me-2"></i>
@@ -1001,12 +997,7 @@ export default function EventsPage() {
                     <p className="text-muted small mb-0">{activeChatEvent.notAcceptedMessage}</p>
                   </div>
                 ) : chatLoading ? (
-                  <div className="d-flex flex-column align-items-center justify-content-center h-100 py-5">
-                    <div className="spinner-border text-primary" role="status">
-                      <span className="visually-hidden">Loading group...</span>
-                    </div>
-                    <p className="text-muted mt-2 small">Retrieving group members...</p>
-                  </div>
+                  <BrandLoader size={52} label="Retrieving group members..." minHeight="220px" />
                 ) : chatMode === "members" ? (
                   /* Render List of Members & Group Chat Button */
                   <div className="d-flex flex-column h-100 justify-content-between">

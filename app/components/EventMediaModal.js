@@ -13,6 +13,7 @@ import {
   uploadMediaApi,
 } from "../services/eventMediaApi";
 import { getUser } from "../services/apiClient";
+import BrandLoader from "./BrandLoader";
 
 export default function EventMediaModal({ activeGalleryEvent, onClose }) {
   const [mediaList, setMediaList] = useState([]);
@@ -1105,10 +1106,7 @@ export default function EventMediaModal({ activeGalleryEvent, onClose }) {
                 </div>
               </div>
             ) : loading ? (
-              <div className="text-center py-5">
-                <div className="spinner-border text-primary mb-2" role="status"></div>
-                <p className="text-muted small mb-0">Loading event photos and videos...</p>
-              </div>
+              <BrandLoader size={52} label="Loading event photos and videos..." minHeight="220px" />
             ) : mediaList.length === 0 ? (
               <div className="text-center py-5">
                 <div

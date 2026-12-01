@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import SiteHeader from "../components/Header";
 import Footer from "../components/Footer";
+import BrandLoader from "../components/BrandLoader";
 import styles from "./create-event.module.css";
 import { getEventTypesApi, getEventCategoriesByTypeIdApi, getPlacePreferencesApi, getMerchantsByServiceApi, getEventNotesApi, createEventApi, getMyCreatedEventsApi, markEventAsDraftApi } from "../services/eventApi";
 import { syncContactsApi, getAllUsersApi, getAddressesApi, addAddressApi } from "../services/authApi";
@@ -1109,12 +1110,7 @@ export default function CreateEventPage() {
   if (checkingAuth) {
     return (
       <div className="d-flex align-items-center justify-content-center min-vh-100 bg-light">
-        <div className="text-center py-5">
-          <div className="spinner-border text-primary" role="status" style={{ width: "3rem", height: "3rem" }}>
-            <span className="visually-hidden">Loading...</span>
-          </div>
-          <p className="mt-3 text-muted fw-semibold">Checking authorization...</p>
-        </div>
+        <BrandLoader size={64} label="Checking authorization..." minHeight="200px" />
       </div>
     );
   }

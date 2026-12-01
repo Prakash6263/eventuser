@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import BrandLoader from "../components/BrandLoader";
 import { apiRequest } from "../services/apiClient";
 import Swal from "sweetalert2";
 
@@ -317,7 +318,7 @@ function MerchantDetailsContent() {
       <>
         <Header />
         <div className="d-flex align-items-center justify-content-center min-vh-100 bg-light">
-          <div className="spinner-border text-primary" role="status"><span className="visually-hidden">Loading...</span></div>
+          <BrandLoader size={64} minHeight="200px" />
         </div>
         <Footer />
       </>
@@ -1398,7 +1399,7 @@ export default function MerchantDetailsPage() {
   return (
     <Suspense fallback={
       <div className="d-flex align-items-center justify-content-center min-vh-100 bg-light">
-        <div className="spinner-border text-primary" role="status"><span className="visually-hidden">Loading...</span></div>
+        <BrandLoader size={64} minHeight="200px" />
       </div>
     }>
       <MerchantDetailsContent />

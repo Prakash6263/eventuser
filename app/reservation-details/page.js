@@ -6,6 +6,7 @@ import Link from "next/link";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import UserSidebarMenu from "../components/UserSidebarMenu";
+import BrandLoader from "../components/BrandLoader";
 import { authService } from "../services/authService";
 import { getReservationDetailsByIdApi } from "../services/reservationApi";
 import { updateEventApi } from "../services/eventApi";
@@ -342,9 +343,7 @@ export default function ReservationDetailsPage() {
       <>
         <Header />
         <div className="d-flex align-items-center justify-content-center min-vh-100 bg-light">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <BrandLoader size={64} minHeight="200px" />
         </div>
         <Footer />
       </>

@@ -7,6 +7,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import SafeImage from "../components/SafeImage";
 import UserSidebarMenu from "../components/UserSidebarMenu";
+import BrandLoader from "../components/BrandLoader";
 import { getMyCreatedEventsApi, getMyJoinedEventsApi, getMyInvitationsApi } from "../services/eventApi";
 import { authService } from "../services/authService";
 import { useLanguage } from "../context/LanguageContext";
@@ -365,11 +366,7 @@ export default function MyEventsPage() {
 
                   <div className="user-profile-form">
                     {loading ? (
-                      <div className="text-center py-5">
-                        <div className="spinner-border text-primary" role="status">
-                          <span className="visually-hidden">Loading events...</span>
-                        </div>
-                      </div>
+                      <BrandLoader label={t("common.loading")} minHeight="260px" />
                     ) : error ? (
                       <div className="alert alert-danger text-center my-3" role="alert">
                         <i className="fa-solid fa-triangle-exclamation me-2"></i>

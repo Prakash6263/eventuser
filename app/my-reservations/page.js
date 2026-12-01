@@ -7,6 +7,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import SafeImage from "../components/SafeImage";
 import UserSidebarMenu from "../components/UserSidebarMenu";
+import BrandLoader from "../components/BrandLoader";
 import { authService } from "../services/authService";
 import { apiRequest } from "../services/apiClient";
 import { getReservationDetailsApi, cancelReservationApi, resendReservationApi, getCancelReasonsApi, makeReservationApi } from "../services/reservationApi";
@@ -991,7 +992,9 @@ export default function MyReservationsPage() {
 
                   {/* Reservations Cards Feed */}
                   <div className="reservation-tab-content">
-                    {filteredReservations.length > 0 ? (
+                    {loading ? (
+                      <BrandLoader label="Loading your reservations..." minHeight="300px" />
+                    ) : filteredReservations.length > 0 ? (
                       filteredReservations.map((res) => (
                         <div key={res.id} className="modern-reservation-card" data-search={`${res.eventTitle.toLowerCase()} ${res.id.toLowerCase()}`}>
                           <div className="modern-reservation-body">

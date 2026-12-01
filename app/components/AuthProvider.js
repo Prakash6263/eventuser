@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import BrandLoader from "./BrandLoader";
 
 export default function AuthProvider({ children }) {
   const pathname = usePathname();
@@ -45,9 +46,7 @@ export default function AuthProvider({ children }) {
     return (
       <div className="d-flex align-items-center justify-content-center min-vh-100 bg-light animate-fade-in" style={{ zIndex: 9999 }}>
         <div className="text-center">
-          <div className="spinner-border text-primary mb-3" role="status" style={{ width: "3rem", height: "3rem" }}>
-            <span className="visually-hidden">Loading...</span>
-          </div>
+          <BrandLoader size={64} minHeight="100px" />
           <h5 className="fw-bold text-dark m-0">Securing your session...</h5>
           <p className="text-muted small mt-1">Checking credentials and redirecting if required.</p>
         </div>

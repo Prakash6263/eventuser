@@ -8,6 +8,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import SafeImage from "../components/SafeImage";
 import UserSidebarMenu from "../components/UserSidebarMenu";
+import BrandLoader from "../components/BrandLoader";
 import { authService } from "../services/authService";
 import { getUserNotificationsApi } from "../services/notificationApi";
 import { rateEventApi, getEventRatingsApi } from "../services/eventApi";
@@ -530,12 +531,7 @@ export default function NotificationsPage() {
 
                     <div className="user-profile-form">
                       {loading ? (
-                        <div className="text-center py-5">
-                          <div className="spinner-border text-primary" role="status">
-                            <span className="visually-hidden">Loading...</span>
-                          </div>
-                          <h6 className="mt-3 fw-bold text-muted">Fetching notifications...</h6>
-                        </div>
+                        <BrandLoader label="Fetching notifications..." minHeight="260px" />
                       ) : (
                         <div className="row g-3">
 

@@ -7,6 +7,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import SafeImage from "../components/SafeImage";
 import UserSidebarMenu from "../components/UserSidebarMenu";
+import BrandLoader from "../components/BrandLoader";
 import { authService } from "../services/authService";
 import { getEventGroupChatApi, getChatMessagesApi, sendChatMessageApi } from "../services/chatApi";
 import { apiRequest } from "../services/apiClient";
@@ -452,12 +453,8 @@ function ChatContent() {
                         style={{ background: "#f8fafc" }}
                       >
                         {loading ? (
-                          <div className="text-center text-muted my-auto py-5">
-                            <div
-                              className="spinner-border spinner-border-sm text-primary mb-2"
-                              role="status"
-                            ></div>
-                            <p className="small text-muted mb-0">Loading conversation history...</p>
+                          <div className="my-auto">
+                            <BrandLoader size={52} label="Loading conversation history..." minHeight="220px" />
                           </div>
                         ) : error ? (
                           <div className="text-center my-auto py-4">

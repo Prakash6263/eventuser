@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import BrandLoader from "../components/BrandLoader";
 import { getMerchantsByServiceApi, updateEventApi, updateEventStatusApi, cancelEventApi, deleteEventApi, sendInvitationReminderApi, publishDraftEventApi, rateEventApi, getEventRatingsApi, getEventRatingSummaryApi, scanAttendanceApi, markManualAttendanceApi, createMoyasarPaymentApi, updateServiceBookingPaymentApi } from "../services/eventApi";
 import { makeReservationApi, getReservationDetailsByIdApi } from "../services/reservationApi";
 import { getEventGroupChatApi } from "../services/chatApi";
@@ -1104,11 +1105,7 @@ function EventDetailsContent() {
       <>
         <Header />
         <div className="d-flex align-items-center justify-content-center min-vh-100 bg-light">
-          <div className="text-center">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Loading event...</span>
-            </div>
-          </div>
+          <BrandLoader size={64} label="Loading event..." minHeight="200px" />
         </div>
       <Footer />
       </>
@@ -3569,11 +3566,7 @@ export default function EventDetailsPage() {
   return (
     <Suspense fallback={
       <div className="d-flex align-items-center justify-content-center min-vh-100 bg-light">
-        <div className="text-center">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading event...</span>
-          </div>
-        </div>
+        <BrandLoader size={64} label="Loading event..." minHeight="200px" />
       </div>
     }>
       <EventDetailsContent />

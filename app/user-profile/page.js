@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import BrandLoader from "../components/BrandLoader";
 import { authService } from "../services/authService";
 import { useLanguage } from "../context/LanguageContext";
 import Swal from "sweetalert2";
@@ -369,10 +370,7 @@ export default function UserProfilePage() {
                 </div>
                 <div className="user-profile-wrapper border p-4 bg-white rounded-3 shadow-sm">
                   {fetching ? (
-                    <div className="text-center py-5">
-                      <div className="spinner-border text-primary" role="status"></div>
-                      <p className="mt-2 text-muted">Loading profile info...</p>
-                    </div>
+                    <BrandLoader label="Loading profile info..." minHeight="240px" />
                   ) : activeTab === "profile" ? (
                     /* TAB 1: EDIT PROFILE FORM */
                     <div className="user-profile-card">
