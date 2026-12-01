@@ -37,6 +37,14 @@ export default function MyReservationsPage() {
   const [cancelReasonsList, setCancelReasonsList] = useState([]);
   const [resSubmitting, setResSubmitting] = useState(false);
   const [resError, setResError] = useState("");
+  const [openMenuId, setOpenMenuId] = useState(null);
+
+  useEffect(() => {
+    if (!openMenuId) return;
+    const handleOutsideClick = () => setOpenMenuId(null);
+    document.addEventListener("click", handleOutsideClick);
+    return () => document.removeEventListener("click", handleOutsideClick);
+  }, [openMenuId]);
 
   // Map backend reservation event object to frontend format
   const mapReservationItem = (item) => {
@@ -1007,6 +1015,11 @@ export default function MyReservationsPage() {
                             key={res.id}
                             className="reservation-card"
                             data-search={`${res.eventTitle.toLowerCase()} ${res.id.toLowerCase()}`}
+                            style={{
+                              overflow: "visible",
+                              position: "relative",
+                              zIndex: openMenuId === res.id ? 20 : 1,
+                            }}
                           >
                             <div className="reservation-main">
                               <div className="row align-items-center g-3">
@@ -1033,63 +1046,143 @@ export default function MyReservationsPage() {
                                     </div>
                                     <h5>{res.eventTitle}</h5>
                                     <p>
-                                      <i className="bi bi-calendar3"></i>
+                                      <i className="bi bi-calendar3 me-2"></i>
                                       {res.eventDate}
                                     </p>
                                     <p>
-                                      <i className="bi bi-clock"></i>
+                                      <i className="bi bi-clock me-2"></i>
                                       {res.eventStartTime} - {res.eventEndTime}
                                     </p>
                                     <p>
-                                      <i className="bi bi-geo-alt"></i>
+                                      <i className="bi bi-geo-alt me-2"></i>
                                       {res.venue}
                                     </p>
                                   </div>
                                 </div>
 
                                 <div className="col-lg-auto">
-                                  <div className="reservation-actions d-flex flex-wrap gap-2">
+                                  <div className="reservation-actions d-flex align-items-center gap-2 position-relative">
                                     <button
                                       className="btn-view"
                                       onClick={() => handleViewDetails(res)}
                                     >
                                       View Details
                                     </button>
-                                    <button
-                                      className="btn-qr"
-                                      onClick={() => {
-                                        const rawRes = res.rawItem || {};
-                                        const mObj = rawRes.merchantId || rawRes.makeReservation?.merchantId;
-                                        const mId = (typeof mObj === "object" ? mObj?._id : mObj) || "68c286d5a6251e9e18485481";
-                                        const mName = encodeURIComponent(res.eventTitle || "Restaurant");
-                                        router.push(`/merchant-chat?eventId=${res.eventId || res.id}&merchantId=${mId}&merchantName=${mName}`);
-                                      }}
+
+                                    <div
+                                      className="position-relative"
+                                      onClick={(e) => e.stopPropagation()}
                                     >
-                                      <i className="bi bi-chat-dots me-1"></i>
-                                      Chat
-                                    </button>
-                                    {res.hasReservation && (
-                                      <>
-                                        <button
-                                          className="btn-qr"
-                                          onClick={() => handleModifyClick(res)}
-                                          disabled={isCancelled}
-                                          style={isCancelled ? { opacity: 0.5, cursor: "not-allowed" } : {}}
+                                      <button
+                                        type="button"
+                                        aria-label="More actions"
+                                        title="More actions"
+                                        onClick={() =>
+                                          setOpenMenuId(openMenuId === res.id ? null : res.id)
+                                        }
+                                        style={{
+                                          width: "36px",
+                                          height: "36px",
+                                          borderRadius: "8px",
+                                          border: "1px solid #e2e8f0",
+                                          background: openMenuId === res.id ? "#eef2ff" : "#ffffff",
+                                          color: openMenuId === res.id ? "#3e56f0" : "#475569",
+                                          display: "inline-flex",
+                                          alignItems: "center",
+                                          justifyContent: "center",
+                                          cursor: "pointer",
+                                          transition: "all 0.15s ease",
+                                        }}
+                                      >
+                                        <i className="bi bi-three-dots-vertical"></i>
+                                      </button>
+
+                                      {openMenuId === res.id && (
+                                        <div
+                                          style={{
+                                            position: "absolute",
+                                            top: "calc(100% + 6px)",
+                                            right: 0,
+                                            minWidth: "180px",
+                                            background: "#ffffff",
+                                            border: "1px solid #e2e8f0",
+                                            borderRadius: "12px",
+                                            boxShadow: "0 12px 28px rgba(15, 23, 42, 0.12)",
+                                            padding: "6px",
+                                            zIndex: 50,
+                                          }}
                                         >
-                                          <i className="bi bi-pencil-square me-1"></i>
-                                          Modify
-                                        </button>
-                                        <button
-                                          className="btn-qr"
-                                          onClick={() => handleResend(res)}
-                                          disabled={isCancelled}
-                                          style={isCancelled ? { opacity: 0.5, cursor: "not-allowed" } : {}}
-                                        >
-                                          <i className="bi bi-send me-1"></i>
-                                          Resend
-                                        </button>
-                                      </>
-                                    )}
+                                          <button
+                                            type="button"
+                                            className="w-100 text-start border-0 bg-transparent d-flex align-items-center gap-2 px-3 py-2 rounded-2"
+                                            style={{ fontSize: "13px", fontWeight: 500, color: "#1e293b" }}
+                                            onMouseEnter={(e) => (e.currentTarget.style.background = "#f8fafc")}
+                                            onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                                            onClick={() => {
+                                              setOpenMenuId(null);
+                                              const rawRes = res.rawItem || {};
+                                              const mObj = rawRes.merchantId || rawRes.makeReservation?.merchantId;
+                                              const mId = (typeof mObj === "object" ? mObj?._id : mObj) || "68c286d5a6251e9e18485481";
+                                              const mName = encodeURIComponent(res.eventTitle || "Restaurant");
+                                              router.push(`/merchant-chat?eventId=${res.eventId || res.id}&merchantId=${mId}&merchantName=${mName}`);
+                                            }}
+                                          >
+                                            <i className="bi bi-chat-dots text-primary"></i>
+                                            <span>Chat with Restaurant</span>
+                                          </button>
+
+                                          {res.hasReservation && (
+                                            <>
+                                              <button
+                                                type="button"
+                                                disabled={isCancelled}
+                                                className="w-100 text-start border-0 bg-transparent d-flex align-items-center gap-2 px-3 py-2 rounded-2"
+                                                style={{
+                                                  fontSize: "13px",
+                                                  fontWeight: 500,
+                                                  color: isCancelled ? "#94a3b8" : "#1e293b",
+                                                  cursor: isCancelled ? "not-allowed" : "pointer",
+                                                }}
+                                                onMouseEnter={(e) => {
+                                                  if (!isCancelled) e.currentTarget.style.background = "#f8fafc";
+                                                }}
+                                                onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                                                onClick={() => {
+                                                  setOpenMenuId(null);
+                                                  handleModifyClick(res);
+                                                }}
+                                              >
+                                                <i className="bi bi-pencil-square text-primary"></i>
+                                                <span>Modify Reservation</span>
+                                              </button>
+
+                                              <button
+                                                type="button"
+                                                disabled={isCancelled}
+                                                className="w-100 text-start border-0 bg-transparent d-flex align-items-center gap-2 px-3 py-2 rounded-2"
+                                                style={{
+                                                  fontSize: "13px",
+                                                  fontWeight: 500,
+                                                  color: isCancelled ? "#94a3b8" : "#1e293b",
+                                                  cursor: isCancelled ? "not-allowed" : "pointer",
+                                                }}
+                                                onMouseEnter={(e) => {
+                                                  if (!isCancelled) e.currentTarget.style.background = "#f8fafc";
+                                                }}
+                                                onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                                                onClick={() => {
+                                                  setOpenMenuId(null);
+                                                  handleResend(res);
+                                                }}
+                                              >
+                                                <i className="bi bi-send text-primary"></i>
+                                                <span>Resend Pass</span>
+                                              </button>
+                                            </>
+                                          )}
+                                        </div>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
                               </div>
