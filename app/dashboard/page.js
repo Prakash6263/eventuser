@@ -89,8 +89,23 @@ export default function UserDashboardPage() {
     return st === "completed";
   });
 
+  const safeText = (val, fallback = "") => {
+    if (!val) return fallback;
+    if (typeof val === "string") return val.trim() || fallback;
+    if (typeof val === "number") return String(val);
+    if (typeof val === "object") {
+      return (
+        safeText(
+          val.name || val.category || val.title || val.label || val.fullAddress || val.city,
+          fallback
+        )
+      );
+    }
+    return fallback;
+  };
+
   const displayEvents = (upcomingEvents.length > 0 ? upcomingEvents : events).slice(0, 6);
-  const firstName = (profile?.fullName || profile?.name || "User").split(" ")[0];
+  const firstName = safeText(profile?.fullName || profile?.name, "User").split(" ")[0];
 
   const formatDate = (val) => {
     if (!val) return "Date TBD";
@@ -232,14 +247,16 @@ export default function UserDashboardPage() {
                     <div className="row g-4">
                       {displayEvents.map((evt) => {
                         const evtId = evt._id || evt.id;
-                        const categoryName =
-                          evt.eventType?.name || evt.category?.name || evt.eventCategory || "Event";
-                        const venue =
-                          evt.address?.city ||
-                          evt.address?.fullAddress ||
-                          evt.location ||
-                          evt.venue ||
-                          "Location TBD";
+                        const categoryName = safeText(
+                          evt.eventType || evt.category || evt.eventCategory,
+                          "Event"
+                        );
+                        const venue = safeText(
+                          evt.address?.city || evt.address?.fullAddress || evt.address || evt.location || evt.venue,
+                          "Location TBD"
+                        );
+                        const titleText = safeText(evt.title || evt.eventTitle, "Untitled Event");
+                        const statusText = safeText(evt.status || evt.eventStatus, "Upcoming");
 
                         return (
                           <div
@@ -252,18 +269,18 @@ export default function UserDashboardPage() {
                               <div className="event-image">
                                 <SafeImage
                                   src={evt.image || evt.eventImage || evt.coverPhoto}
-                                  alt={evt.title || evt.eventTitle || "Event"}
+                                  alt={titleText}
                                   variant="event"
-                                  fallbackLabel={evt.title || evt.eventTitle || "Event"}
+                                  fallbackLabel={titleText}
                                   style={{ width: "100%", height: "100%", objectFit: "cover" }}
                                 />
                                 <span className="event-status">
-                                  {evt.status || evt.eventStatus || "Upcoming"}
+                                  {statusText}
                                 </span>
                               </div>
                               <div className="event-body">
                                 <div className="event-category">{categoryName}</div>
-                                <h5 className="text-truncate">{evt.title || evt.eventTitle || "Untitled Event"}</h5>
+                                <h5 className="text-truncate">{titleText}</h5>
                                 <div className="event-meta">
                                   <i className="bi bi-calendar3"></i>
                                   {formatDate(evt.eventDate || evt.date)}
