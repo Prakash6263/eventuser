@@ -1392,7 +1392,8 @@ function EventDetailsContent() {
                   </div>
 
                   {/* Completed Event Rating Banner */}
-                  {(event.eventStatus === "completed" || (event.status && event.status.toLowerCase() === "completed")) && (
+                  {(event.eventStatus === "completed" || (event.status && event.status.toLowerCase() === "completed")) &&
+                    (event.isMyEvent || String(event.invitationStatus || "").toLowerCase() === "accepted") && (
                     <div className="p-3 mb-4 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-3 shadow-xs" style={{ background: "#fef3c7", border: "1px solid #fde68a" }}>
                       <div className="d-flex align-items-center gap-2">
                         <i className="fa-solid fa-award text-warning fs-3"></i>

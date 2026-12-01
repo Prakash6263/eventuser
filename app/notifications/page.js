@@ -11,7 +11,7 @@ import UserSidebarMenu from "../components/UserSidebarMenu";
 import BrandLoader from "../components/BrandLoader";
 import { authService } from "../services/authService";
 import { getUserNotificationsApi } from "../services/notificationApi";
-import { rateEventApi, getEventRatingsApi } from "../services/eventApi";
+import { rateEventApi, getEventRatingsApi, getMyJoinedEventsApi } from "../services/eventApi";
 
 export default function NotificationsPage() {
   const router = useRouter();
@@ -87,10 +87,23 @@ export default function NotificationsPage() {
 
       try {
         setLoading(true);
-        const res = await getUserNotificationsApi();
+        const [res, joinedRes] = await Promise.all([
+          getUserNotificationsApi(),
+          getMyJoinedEventsApi().catch(() => null),
+        ]);
+        const acceptedEventIds =
+          joinedRes?.status && Array.isArray(joinedRes.data)
+            ? new Set(joinedRes.data.map((e) => String(e?._id || e?.id || "")).filter(Boolean))
+            : null;
+
         if (res && res.status && res.notifications) {
           const raw = res.notifications;
           let completeList = Array.isArray(raw.completeEvent) ? raw.completeEvent : [];
+          if (acceptedEventIds) {
+            completeList = completeList.filter((item) =>
+              item?.eventId ? acceptedEventIds.has(String(item.eventId)) : false
+            );
+          }
 
           // Verify actual rating status from /event/ratings so rated events never allow duplicate reviews
           // Also check localStorage backup for rated event IDs (persists across refreshes)
