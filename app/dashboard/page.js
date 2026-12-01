@@ -71,22 +71,45 @@ export default function UserDashboardPage() {
     loadDashboard();
   }, []);
 
+  const parseEventDate = (val) => {
+    if (!val) return null;
+    const str = String(val).trim();
+    const dmy = str.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+    if (dmy) {
+      const d = new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+      return isNaN(d.getTime()) ? null : d;
+    }
+    const parsed = new Date(str);
+    return isNaN(parsed.getTime()) ? null : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+  };
+
+  const todayStart = (() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  })();
+
   const totalEvents = events.length;
-  const upcomingEvents = events.filter((e) => {
-    const st = String(e.status || e.eventStatus || "").toLowerCase();
-    return (
-      st === "upcoming" ||
-      st === "accepted" ||
-      st === "published" ||
-      st === "confirmed" ||
-      st === "ongoing" ||
-      st === "scheduled" ||
-      st === "approved"
-    );
-  });
+  const inactiveStatuses = new Set(["completed", "cancelled", "canceled", "rejected", "draft", "expired"]);
+
+  const upcomingEvents = events
+    .filter((e) => {
+      const st = String(e.status || e.eventStatus || "").toLowerCase();
+      if (inactiveStatuses.has(st)) return false;
+      const d = parseEventDate(e.eventDate || e.date);
+      return d ? d >= todayStart : false;
+    })
+    .sort((a, b) => {
+      const da = parseEventDate(a.eventDate || a.date)?.getTime() || 0;
+      const db = parseEventDate(b.eventDate || b.date)?.getTime() || 0;
+      return da - db;
+    });
+
   const completedEvents = events.filter((e) => {
     const st = String(e.status || e.eventStatus || "").toLowerCase();
-    return st === "completed";
+    if (st === "completed") return true;
+    if (st === "cancelled" || st === "canceled" || st === "rejected" || st === "draft") return false;
+    const d = parseEventDate(e.eventDate || e.date);
+    return d ? d < todayStart : false;
   });
 
   const safeText = (val, fallback = "") => {
@@ -104,7 +127,7 @@ export default function UserDashboardPage() {
     return fallback;
   };
 
-  const displayEvents = (upcomingEvents.length > 0 ? upcomingEvents : events).slice(0, 6);
+  const displayEvents = upcomingEvents.slice(0, 6);
   const firstName = safeText(profile?.fullName || profile?.name, "User").split(" ")[0];
 
   const formatDate = (val) => {
@@ -256,7 +279,8 @@ export default function UserDashboardPage() {
                           "Location TBD"
                         );
                         const titleText = safeText(evt.title || evt.eventTitle, "Untitled Event");
-                        const statusText = safeText(evt.status || evt.eventStatus, "Upcoming");
+                        const rawStatus = safeText(evt.status || evt.eventStatus, "Upcoming");
+                        const statusText = rawStatus.toLowerCase() === "ongoingevent" ? "Upcoming" : rawStatus;
 
                         return (
                           <div
