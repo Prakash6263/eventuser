@@ -183,8 +183,21 @@ export default function NotificationsPage() {
     return true;
   });
 
-  // 4. Group: Completed Events (directly from backend completeEvent list)
-  const completedNotifications = notificationGroups.completeEvent || [];
+  // 4. Group: Completed Events (only genuinely completed events, deduplicated by eventId)
+  const seenCompletedIds = new Set();
+  const completedNotifications = (notificationGroups.completeEvent || []).filter((n) => {
+    const taskStr = String(n?.tasks || "").toLowerCase();
+    const statusStr = String(n?.status || n?.eventStatus || "").toLowerCase();
+    if (taskStr.includes("invited") || taskStr.includes("rejected") || taskStr.includes("cancel")) {
+      return false;
+    }
+    const isCompleted = taskStr.includes("completed") || statusStr === "completed" || !taskStr;
+    if (!isCompleted) return false;
+    const key = String(n?.eventId || n?.notificationId || "");
+    if (key && seenCompletedIds.has(key)) return false;
+    if (key) seenCompletedIds.add(key);
+    return true;
+  });
 
   const handleRatingClick = (notif) => {
     setSelectedRateEvent(notif);
