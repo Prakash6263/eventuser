@@ -900,8 +900,8 @@ export default function MyReservationsPage() {
                         borderRadius: "50%",
                         overflow: "hidden",
                         margin: "0 auto 12px",
-                        border: "3px solid #3e56f0",
-                        boxShadow: "0 4px 12px rgba(62, 86, 240, 0.15)"
+                        border: "3px solid var(--primary, #635bff)",
+                        boxShadow: "0 4px 12px rgba(99, 91, 255, 0.15)"
                       }}
                     >
                       <SafeImage
@@ -1084,9 +1084,9 @@ export default function MyReservationsPage() {
                                           width: "36px",
                                           height: "36px",
                                           borderRadius: "8px",
-                                          border: "1px solid #e2e8f0",
-                                          background: openMenuId === res.id ? "#eef2ff" : "#ffffff",
-                                          color: openMenuId === res.id ? "#3e56f0" : "#475569",
+                                          border: "1px solid var(--border, #e9eaf0)",
+                                          background: openMenuId === res.id ? "var(--primary-light, #f0efff)" : "#ffffff",
+                                          color: openMenuId === res.id ? "var(--primary, #635bff)" : "var(--text, #5d6270)",
                                           display: "inline-flex",
                                           alignItems: "center",
                                           justifyContent: "center",
