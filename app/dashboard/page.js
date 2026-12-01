@@ -9,7 +9,11 @@ import SafeImage from "../components/SafeImage";
 import UserSidebarMenu from "../components/UserSidebarMenu";
 import BrandLoader from "../components/BrandLoader";
 import { authService } from "../services/authService";
-import { getMyEventsApi } from "../services/eventApi";
+import {
+  getMyCreatedEventsApi,
+  getMyJoinedEventsApi,
+  getMyInvitationsApi,
+} from "../services/eventApi";
 import { getReservationDetailsApi } from "../services/reservationApi";
 
 export default function UserDashboardPage() {
@@ -22,26 +26,39 @@ export default function UserDashboardPage() {
   useEffect(() => {
     const loadDashboard = async () => {
       try {
-        const user = authService.getUser();
-        if (user) {
-          setProfile(user);
+        const localUser = authService.getUser();
+        if (localUser) {
+          setProfile(localUser);
         }
-        const [profileRes, eventsRes, resvRes] = await Promise.all([
-          authService.getProfile().catch(() => null),
-          getMyEventsApi().catch(() => null),
+
+        const [profRes, createdRes, joinedRes, invitationsRes, resvRes] = await Promise.all([
+          authService.getUserProfile().catch(() => null),
+          getMyCreatedEventsApi().catch(() => null),
+          getMyJoinedEventsApi().catch(() => null),
+          getMyInvitationsApi().catch(() => null),
           getReservationDetailsApi().catch(() => null),
         ]);
 
-        if (profileRes?.status && profileRes?.data) {
-          setProfile(profileRes.data);
+        if (profRes?.status && profRes?.user) {
+          setProfile(profRes.user);
         }
 
-        const rawEvents = Array.isArray(eventsRes?.data)
-          ? eventsRes.data
-          : Array.isArray(eventsRes?.data?.events)
-          ? eventsRes.data.events
-          : [];
-        setEvents(rawEvents);
+        const mergedMap = new Map();
+        const addEvents = (list) => {
+          if (!Array.isArray(list)) return;
+          list.forEach((evt) => {
+            const id = String(evt?._id || evt?.id || "");
+            if (!id) return;
+            const prev = mergedMap.get(id) || {};
+            mergedMap.set(id, { ...prev, ...evt });
+          });
+        };
+
+        if (createdRes?.status && Array.isArray(createdRes.data)) addEvents(createdRes.data);
+        if (joinedRes?.status && Array.isArray(joinedRes.data)) addEvents(joinedRes.data);
+        if (invitationsRes?.status && Array.isArray(invitationsRes.data)) addEvents(invitationsRes.data);
+
+        setEvents(Array.from(mergedMap.values()));
 
         const rawResv = Array.isArray(resvRes?.data) ? resvRes.data : [];
         setReservationsCount(rawResv.length);
@@ -57,7 +74,15 @@ export default function UserDashboardPage() {
   const totalEvents = events.length;
   const upcomingEvents = events.filter((e) => {
     const st = String(e.status || e.eventStatus || "").toLowerCase();
-    return st === "upcoming" || st === "accepted" || st === "published" || st === "confirmed";
+    return (
+      st === "upcoming" ||
+      st === "accepted" ||
+      st === "published" ||
+      st === "confirmed" ||
+      st === "ongoing" ||
+      st === "scheduled" ||
+      st === "approved"
+    );
   });
   const completedEvents = events.filter((e) => {
     const st = String(e.status || e.eventStatus || "").toLowerCase();
@@ -69,8 +94,15 @@ export default function UserDashboardPage() {
 
   const formatDate = (val) => {
     if (!val) return "Date TBD";
+    const str = String(val);
+    const parts = str.split("-");
+    if (parts.length === 3 && parts[0].length <= 2) {
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      return `${parts[0]} ${monthNames[mIdx] || parts[1]} ${parts[2]}`;
+    }
     const d = new Date(val);
-    if (isNaN(d.getTime())) return String(val);
+    if (isNaN(d.getTime())) return str;
     return d.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
   };
 
