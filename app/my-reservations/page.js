@@ -1038,12 +1038,6 @@ export default function MyReservationsPage() {
 
                                 <div className="col-lg">
                                   <div className="event-info">
-                                    <div className="mb-2">
-                                      <span className={`status-badge ${badgeClass}`}>
-                                        <i className={`bi ${badgeIcon}`}></i>{" "}
-                                        {res.status === "Reservation Confirmed" ? "Confirmed" : res.status}
-                                      </span>
-                                    </div>
                                     <h5>{res.eventTitle}</h5>
                                     <p>
                                       <i className="bi bi-calendar3 me-2"></i>
@@ -1060,7 +1054,25 @@ export default function MyReservationsPage() {
                                   </div>
                                 </div>
 
-                                <div className="col-lg-auto">
+                                <div className="col-lg-auto d-flex flex-column align-items-start align-items-lg-end justify-content-between gap-3">
+                                  <span
+                                    className={`status-badge ${badgeClass}`}
+                                    style={{
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      gap: "6px",
+                                      margin: 0,
+                                    }}
+                                  >
+                                    <i
+                                      className={`bi ${badgeIcon}`}
+                                      style={{ color: "inherit", width: "auto" }}
+                                    ></i>
+                                    <span>
+                                      {res.status === "Reservation Confirmed" ? "Confirmed" : res.status}
+                                    </span>
+                                  </span>
+
                                   <div className="reservation-actions d-flex align-items-center gap-2 position-relative">
                                     <button
                                       className="btn-view"
