@@ -475,4 +475,74 @@ a.btn {
   }
 }
 
+/* ── Global HTML Template Theme Alignment (Poppins + Brand Colors) ── */
+:root {
+  --bs-primary: #3e56f0 !important;
+  --bs-primary-rgb: 62, 86, 240 !important;
+  --bs-link-color: #3e56f0;
+  --bs-link-hover-color: #3248d8;
+  --bs-body-font-family: 'Poppins', sans-serif !important;
+  --bs-body-bg: #F5F7F9;
+  --bs-body-color: #333333;
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea,
+.modal,
+.btn,
+.form-control,
+.form-select {
+  font-family: 'Poppins', sans-serif !important;
+}
+
+.btn-primary {
+  background-color: #3e56f0 !important;
+  border-color: #3e56f0 !important;
+  color: #ffffff !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active,
+.btn-primary:disabled {
+  background-color: #3248d8 !important;
+  border-color: #3248d8 !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-primary {
+  color: #3e56f0 !important;
+  border-color: #3e56f0 !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-primary:active {
+  background-color: #3e56f0 !important;
+  border-color: #3e56f0 !important;
+  color: #ffffff !important;
+}
+
+.text-primary {
+  color: #3e56f0 !important;
+}
+
+.bg-primary {
+  background-color: #3e56f0 !important;
+}
+
+.border-primary {
+  border-color: #3e56f0 !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #3e56f0 !important;
+  box-shadow: 0 0 0 0.2rem rgba(62, 86, 240, 0.16) !important;
+}
+
 
