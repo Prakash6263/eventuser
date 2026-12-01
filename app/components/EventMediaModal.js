@@ -525,7 +525,13 @@ export default function EventMediaModal({ activeGalleryEvent, onClose }) {
       <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
         <div
           className="modal-content border-0 shadow-lg overflow-hidden"
-          style={{ borderRadius: "20px", backgroundColor: "#ffffff", maxHeight: "92vh" }}
+          style={{
+            borderRadius: "16px",
+            backgroundColor: "#ffffff",
+            maxHeight: "92vh",
+            border: "1px solid var(--border, #e9eaf0)",
+            fontFamily: "'Poppins', sans-serif",
+          }}
         >
           {/* Toast Notification */}
           {toastMessage && (
@@ -544,21 +550,35 @@ export default function EventMediaModal({ activeGalleryEvent, onClose }) {
 
           {/* Modal Header */}
           <div
-            className="modal-header border-bottom border-light px-4 py-3 align-items-center"
-            style={{ backgroundColor: "#1e293b", color: "#ffffff" }}
+            className="modal-header px-4 py-3 align-items-center"
+            style={{
+              backgroundColor: "#ffffff",
+              color: "var(--dark, #171925)",
+              borderBottom: "1px solid var(--border, #e9eaf0)",
+            }}
           >
             <div className="d-flex align-items-center gap-3">
               <div
-                className="rounded-circle bg-primary bg-opacity-25 d-flex align-items-center justify-content-center text-primary"
-                style={{ width: "42px", height: "42px", minWidth: "42px" }}
+                className="d-flex align-items-center justify-content-center"
+                style={{
+                  width: "42px",
+                  height: "42px",
+                  minWidth: "42px",
+                  borderRadius: "11px",
+                  backgroundColor: "var(--primary-light, #f0efff)",
+                  color: "var(--primary, #635bff)",
+                }}
               >
-                <i className="bi bi-images fs-5 text-white"></i>
+                <i className="bi bi-images fs-5"></i>
               </div>
               <div>
-                <h5 className="modal-title mb-0 fw-bold text-white fs-6">
+                <h5
+                  className="modal-title mb-0 fw-bold"
+                  style={{ color: "var(--dark, #171925)", fontSize: "16px" }}
+                >
                   {activeGalleryEvent.title || "Event"} Media Gallery
                 </h5>
-                <small className="text-white-50" style={{ fontSize: "12px" }}>
+                <small style={{ color: "var(--text, #5d6270)", fontSize: "12px" }}>
                   Browse photos, videos, record live & upload
                 </small>
               </div>
@@ -577,16 +597,23 @@ export default function EventMediaModal({ activeGalleryEvent, onClose }) {
                     }
                     setUploadError("");
                   }}
-                  className="btn btn-primary rounded-pill px-3 py-1 fw-semibold d-flex align-items-center gap-2 shadow-sm"
-                  style={{ fontSize: "13px" }}
+                  className="btn fw-semibold d-flex align-items-center gap-2"
+                  style={{
+                    fontSize: "12.5px",
+                    backgroundColor: showUploadModal ? "var(--primary-light, #f0efff)" : "var(--primary, #635bff)",
+                    color: showUploadModal ? "var(--primary, #635bff)" : "#ffffff",
+                    border: "none",
+                    borderRadius: "10px",
+                    padding: "9px 16px",
+                  }}
                 >
-                  <i className="bi bi-camera-video-fill fs-6"></i>
+                  <i className="bi bi-camera-video-fill"></i>
                   <span>{showUploadModal ? "Cancel Upload" : "+ Add Photo/Video"}</span>
                 </button>
               )}
               <button
                 type="button"
-                className="btn-close btn-close-white ms-2"
+                className="btn-close ms-2"
                 onClick={() => {
                   stopCamera();
                   onClose();
@@ -597,7 +624,7 @@ export default function EventMediaModal({ activeGalleryEvent, onClose }) {
           </div>
 
           {/* Modal Body */}
-          <div className="modal-body p-4" style={{ backgroundColor: "#f8fafc", minHeight: "450px" }}>
+          <div className="modal-body p-4" style={{ backgroundColor: "var(--bg, #f7f8fc)", minHeight: "260px" }}>
             {/* Upload & Camera Section */}
             {showUploadModal && (
               <div
@@ -1131,8 +1158,13 @@ export default function EventMediaModal({ activeGalleryEvent, onClose }) {
                 {mediaList.map((photo) => (
                   <div key={photo.id} className="col-lg-4 col-md-6 col-12">
                     <div
-                      className="card border-0 shadow-sm rounded-4 overflow-hidden position-relative bg-white h-100 transition-all hover-shadow"
-                      style={{ cursor: "pointer", border: "1px solid #f1f5f9" }}
+                      className="card overflow-hidden position-relative bg-white h-100"
+                      style={{
+                        cursor: "pointer",
+                        border: "1px solid var(--border, #e9eaf0)",
+                        borderRadius: "14px",
+                        boxShadow: "0 4px 14px rgba(23, 25, 37, 0.04)",
+                      }}
                       onClick={() => setSelectedPhoto(photo)}
                     >
                       {/* Media Thumbnail Container */}
@@ -1198,8 +1230,8 @@ export default function EventMediaModal({ activeGalleryEvent, onClose }) {
                           </button>
 
                           {/* Comments Count */}
-                          <span className="text-muted small d-flex align-items-center gap-1" style={{ fontSize: "13px" }}>
-                            <i className="bi bi-chat-left-text text-primary"></i>
+                          <span className="small d-flex align-items-center gap-1" style={{ fontSize: "13px", color: "var(--text, #5d6270)" }}>
+                            <i className="bi bi-chat-left-text" style={{ color: "var(--primary, #635bff)" }}></i>
                             <span>{photo.commentsCount}</span>
                           </span>
                         </div>
