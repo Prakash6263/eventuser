@@ -7,6 +7,7 @@ import Swal from "sweetalert2";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import SafeImage from "../components/SafeImage";
+import UserSidebarMenu from "../components/UserSidebarMenu";
 import { authService } from "../services/authService";
 import { getUserNotificationsApi } from "../services/notificationApi";
 import { rateEventApi, getEventRatingsApi } from "../services/eventApi";
@@ -472,38 +473,7 @@ export default function NotificationsPage() {
                     </span>
                   </div>
 
-                  <ul className="user-profile-sidebar-list">
-                    <li>
-                      <Link href="/my-events">
-                        <i className="fa fa-layer-group"></i> My Events
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/user-profile">
-                        <i className="fa fa-user"></i> Profile
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/my-reservations">
-                        <i className="fa fa-calendar"></i> My Reservations
-                      </Link>
-                    </li>
-                    <li>
-                      <Link className="active" href="/notifications" style={{ color: "#fff" }}>
-                        <i className="fa fa-bell" style={{ color: "#fff" }}></i> Notifications
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/change-password">
-                        <i className="fa fa-key"></i> Change Password
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/login" onClick={() => authService.logout && authService.logout()}>
-                        <i className="fa fa-sign-out"></i> Logout
-                      </Link>
-                    </li>
-                  </ul>
+                  <UserSidebarMenu />
                 </div>
               </div>
 

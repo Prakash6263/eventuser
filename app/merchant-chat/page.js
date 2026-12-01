@@ -6,6 +6,7 @@ import Link from "next/link";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import SafeImage from "../components/SafeImage";
+import UserSidebarMenu from "../components/UserSidebarMenu";
 import { getMerchantChatApi, sendMerchantChatMessageApi } from "../services/chatApi";
 import { getMerchantsByServiceApi } from "../services/eventApi";
 import { apiRequest } from "../services/apiClient";
@@ -264,38 +265,7 @@ function MerchantChatContent() {
                     </span>
                   </div>
 
-                  <ul className="user-profile-sidebar-list">
-                    <li>
-                      <Link href="/my-events">
-                        <i className="bi bi-grid-fill me-2 text-primary"></i> My Events
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/user-profile">
-                        <i className="bi bi-person-fill me-2 text-primary"></i> Profile
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/my-reservations">
-                        <i className="bi bi-calendar-event-fill me-2 text-primary"></i> My Reservations
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/notifications">
-                        <i className="bi bi-bell-fill me-2 text-primary"></i> Notifications
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/change-password">
-                        <i className="bi bi-key-fill me-2 text-primary"></i> Change Password
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/login" onClick={() => authService.logout && authService.logout()}>
-                        <i className="bi bi-box-arrow-right me-2 text-danger"></i> Logout
-                      </Link>
-                    </li>
-                  </ul>
+                  <UserSidebarMenu />
                 </div>
               </div>
 

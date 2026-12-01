@@ -40,8 +40,14 @@ export default function UserProfilePage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [actionMsg, setActionMsg] = useState({ type: "", text: "" });
 
-  // 1. Fetch profile on mount
+  // 1. Fetch profile on mount & sync ?tab=password
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tab") === "password") {
+        setActiveTab("password");
+      }
+    }
     async function loadProfile() {
       setFetching(true);
       try {
@@ -250,7 +256,7 @@ export default function UserProfilePage() {
                         className={`btn text-start w-100 p-3 rounded-2 text-decoration-none fw-semibold border-0 ${activeTab === "profile" ? "btn-primary text-white" : "btn-light text-muted"}`}
                         style={{ backgroundColor: activeTab === "profile" ? "#5b67f1" : "#f8f9fa" }}
                       >
-                        <i className="fa fa-user me-2"></i> {t("profile.title")}
+                        <i className="bi bi-person-fill me-2"></i> {t("profile.title")}
                       </button>
                     </li>
                     <li className="mb-2">
@@ -259,22 +265,22 @@ export default function UserProfilePage() {
                         className={`btn text-start w-100 p-3 rounded-2 text-decoration-none fw-semibold border-0 ${activeTab === "password" ? "btn-primary text-white" : "btn-light text-muted"}`}
                         style={{ backgroundColor: activeTab === "password" ? "#5b67f1" : "#f8f9fa" }}
                       >
-                        <i className="fa fa-lock me-2"></i> {t("profile.changePassword")}
+                        <i className="bi bi-key-fill me-2"></i> {t("profile.changePassword")}
                       </button>
                     </li>
                     <li className="mb-2">
                       <Link className="d-block p-3 rounded-2 text-decoration-none fw-semibold text-muted bg-light" href="/my-events">
-                        <i className="fa fa-layer-group me-2"></i> My Events
+                        <i className="bi bi-grid-fill me-2 text-primary"></i> {t("nav.myEvents")}
                       </Link>
                     </li>
                     <li className="mb-2">
                       <Link className="d-block p-3 rounded-2 text-decoration-none fw-semibold text-muted bg-light" href="/my-reservations">
-                        <i className="fa fa-calendar me-2"></i> My Reservations
+                        <i className="bi bi-calendar-event-fill me-2 text-primary"></i> {t("nav.myReservations")}
                       </Link>
                     </li>
                     <li className="mb-2">
                       <Link className="d-block p-3 rounded-2 text-decoration-none fw-semibold text-muted bg-light" href="/notifications">
-                        <i className="fa fa-bell me-2"></i> Notifications
+                        <i className="bi bi-bell-fill me-2 text-primary"></i> {t("notif.title")}
                       </Link>
                     </li>
                     <li className="mb-2">
@@ -282,7 +288,7 @@ export default function UserProfilePage() {
                         onClick={handleLogout}
                         className="btn btn-link text-start w-100 p-3 rounded-2 text-decoration-none fw-semibold text-muted border-0 bg-light"
                       >
-                        <i className="fa fa-sign-out me-2"></i> Logout
+                        <i className="bi bi-box-arrow-right me-2 text-danger"></i> {t("nav.logout")}
                       </button>
                     </li>
                     <li>
@@ -290,7 +296,7 @@ export default function UserProfilePage() {
                         onClick={() => setShowDeleteModal(true)}
                         className="btn btn-link text-start w-100 p-3 rounded-2 text-decoration-none fw-semibold text-danger border-0 bg-light"
                       >
-                        <i className="fa fa-trash me-2"></i> Delete Account
+                        <i className="bi bi-trash-fill me-2"></i> Delete Account
                       </button>
                     </li>
                   </ul>

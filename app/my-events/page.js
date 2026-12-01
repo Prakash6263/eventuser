@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import SafeImage from "../components/SafeImage";
+import UserSidebarMenu from "../components/UserSidebarMenu";
 import { getMyCreatedEventsApi, getMyJoinedEventsApi, getMyInvitationsApi } from "../services/eventApi";
 import { authService } from "../services/authService";
 import { useLanguage } from "../context/LanguageContext";
@@ -249,38 +250,7 @@ export default function MyEventsPage() {
                     </div>
                     <h5 className="fw-bold">{profile?.fullName || t("common.loading")}</h5>
                   </div>
-                  <ul className="user-profile-sidebar-list list-unstyled m-0">
-                    <li className="mb-2">
-                      <Link className="d-block p-3 rounded-2 text-decoration-none fw-semibold text-muted" href="/user-profile">
-                        <i className="fa fa-user me-2"></i> {t("profile.title")}
-                      </Link>
-                    </li>
-                    <li className="mb-2">
-                      <Link className="active d-block p-3 rounded-2 text-decoration-none fw-semibold" href="/my-events">
-                        <i className="fa fa-layer-group me-2"></i> {t("nav.myEvents")}
-                      </Link>
-                    </li>
-                    <li className="mb-2">
-                      <Link className="d-block p-3 rounded-2 text-decoration-none fw-semibold text-muted" href="/my-reservations">
-                        <i className="fa fa-calendar me-2"></i> {t("nav.myReservations")}
-                      </Link>
-                    </li>
-                    <li className="mb-2">
-                      <Link className="d-block p-3 rounded-2 text-decoration-none fw-semibold text-muted" href="/notifications">
-                        <i className="fa fa-bell me-2"></i> {t("notif.title")}
-                      </Link>
-                    </li>
-                    <li className="mb-2">
-                      <Link className="d-block p-3 rounded-2 text-decoration-none fw-semibold text-muted" href="#">
-                        <i className="fa fa-gear me-2"></i> {t("profile.settings")}
-                      </Link>
-                    </li>
-                    <li>
-                      <Link className="d-block p-3 rounded-2 text-decoration-none fw-semibold text-muted" href="/login">
-                        <i className="fa fa-sign-out me-2"></i> {t("nav.logout")}
-                      </Link>
-                    </li>
-                  </ul>
+                  <UserSidebarMenu />
                 </div>
               </div>
 

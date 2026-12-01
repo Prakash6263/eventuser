@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import SafeImage from "../components/SafeImage";
+import UserSidebarMenu from "../components/UserSidebarMenu";
 import { authService } from "../services/authService";
 import { apiRequest } from "../services/apiClient";
 import { getReservationDetailsApi, cancelReservationApi, resendReservationApi, getCancelReasonsApi, makeReservationApi } from "../services/reservationApi";
@@ -903,38 +904,7 @@ export default function MyReservationsPage() {
                     </div>
                     <h5 className="fw-bold mb-1">{profile?.fullName || "User Profile"}</h5>
                   </div>
-                  <ul className="user-profile-sidebar-list">
-                    <li>
-                      <Link href="/user-profile">
-                        <i className="fa fa-user"></i> My Profile
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/my-events">
-                        <i className="fa fa-layer-group"></i> My Events
-                      </Link>
-                    </li>
-                    <li>
-                      <Link className="active" href="/my-reservations" style={{ color: "#fff" }}>
-                        <i className="fa fa-calendar" style={{ color: "#fff" }}></i> My Reservations
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/notifications">
-                        <i className="fa fa-bell"></i> Notifications
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="#">
-                        <i className="fa fa-gear"></i> Settings
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/login">
-                        <i className="fa fa-sign-out"></i> Logout
-                      </Link>
-                    </li>
-                  </ul>
+                  <UserSidebarMenu />
                 </div>
               </div>
 
