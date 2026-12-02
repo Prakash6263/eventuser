@@ -137,6 +137,15 @@ export const scanAttendanceApi = async (token) => {
   });
 };
 
+// 9b. Mark Attendance API (Event creator scans guest's personal QR)
+export const markAttendanceByCreatorApi = async (token) => {
+  return await apiRequest("/event/mark-attendance", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+};
+
 // 10. Update Event API
 export const updateEventApi = async (payload) => {
   return await apiRequest("/event/update-event", {
@@ -301,6 +310,7 @@ export const eventApi = {
   getEventRatingSummary: getEventRatingSummaryApi,
   rateMerchant: rateMerchantApi,
   scanAttendance: scanAttendanceApi,
+  markAttendanceByCreator: markAttendanceByCreatorApi,
   markManualAttendance: markManualAttendanceApi,
   markEventAsDraft: markEventAsDraftApi,
   publishDraftEvent: publishDraftEventApi,

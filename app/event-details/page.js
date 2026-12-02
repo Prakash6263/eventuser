@@ -6,7 +6,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import BrandLoader from "../components/BrandLoader";
-import { getMerchantsByServiceApi, updateEventApi, updateEventStatusApi, cancelEventApi, deleteEventApi, sendInvitationReminderApi, publishDraftEventApi, rateEventApi, getEventRatingsApi, getEventRatingSummaryApi, scanAttendanceApi, markManualAttendanceApi, createMoyasarPaymentApi, updateServiceBookingPaymentApi } from "../services/eventApi";
+import { getMerchantsByServiceApi, updateEventApi, updateEventStatusApi, cancelEventApi, deleteEventApi, sendInvitationReminderApi, publishDraftEventApi, rateEventApi, getEventRatingsApi, getEventRatingSummaryApi, scanAttendanceApi, markAttendanceByCreatorApi, getAttendanceQrApi, markManualAttendanceApi, createMoyasarPaymentApi, updateServiceBookingPaymentApi } from "../services/eventApi";
 import { makeReservationApi, getReservationDetailsByIdApi } from "../services/reservationApi";
 import { getEventGroupChatApi } from "../services/chatApi";
 import { apiRequest } from "../services/apiClient";
@@ -161,6 +161,7 @@ function EventDetailsContent() {
 
   // Complete Event state
   const [completingEvent, setCompletingEvent] = useState(false);
+  const [guestQrCode, setGuestQrCode] = useState(null);
   const [cancelingEvent, setCancelingEvent] = useState(false);
   const [deletingEvent, setDeletingEvent] = useState(false);
   const [remindingGuestId, setRemindingGuestId] = useState(null);
@@ -254,7 +255,9 @@ function EventDetailsContent() {
     if (!scannedToken) return;
     try {
       setCheckInSubmitting(true);
-      const res = await scanAttendanceApi(scannedToken);
+      const res = event?.isMyEvent
+        ? await markAttendanceByCreatorApi(scannedToken)
+        : await scanAttendanceApi(scannedToken);
       if (res && res.status) {
         setShowCheckInModal(false);
         Swal.fire({
@@ -972,6 +975,32 @@ function EventDetailsContent() {
     };
     fetchMerchants();
   }, [eventId]);
+
+  // Fetch personal attendance QR code for accepted guest
+  useEffect(() => {
+    if (!event?.eventId || event?.isMyEvent) return;
+    if (String(event.invitationStatus || "").toLowerCase() !== "accepted") return;
+
+    let active = true;
+    const loadPersonalQr = async () => {
+      try {
+        const storedUser = localStorage.getItem("eventuna-user");
+        const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+        const uId = parsedUser?.userId || parsedUser?._id || parsedUser?.id || "";
+        if (!uId) return;
+        const res = await getAttendanceQrApi({ eventId: event.eventId, userId: uId });
+        if (active && res && res.status && res.qr) {
+          setGuestQrCode(res.qr);
+        }
+      } catch (err) {
+        console.error("Failed to fetch personal attendance QR:", err);
+      }
+    };
+    loadPersonalQr();
+    return () => {
+      active = false;
+    };
+  }, [event?.eventId, event?.isMyEvent, event?.invitationStatus]);
 
   const handleConfirmAccept = async (e) => {
     e.preventDefault();
@@ -2252,30 +2281,17 @@ function EventDetailsContent() {
             <div className="col-lg-4">
               <div className="sticky-top" style={{ top: "24px", zIndex: 10 }}>
 
-              {/* Event Attendance QR Code Card (Organizer shows QR, Accepted Guest scans it via /self-attendance/scan) */}
-              {event.eventAttendanceQr && (event.isMyEvent || String(event.invitationStatus || "").toLowerCase() === "accepted") && (
+              {/* Event Attendance QR Code Card (Organizer scans Guest QR, Accepted Guest shows Personal QR) */}
+              {(event.isMyEvent || (String(event.invitationStatus || "").toLowerCase() === "accepted" && (guestQrCode || event.eventAttendanceQr))) && (
                 <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4 text-center">
                   <h5 className="fw-bold text-dark mb-3 text-start">
                     <i className="fa-solid fa-qrcode text-primary me-2"></i>
-                    {event.isMyEvent ? "Event Check-In QR Code" : "Event Check-In"}
+                    {event.isMyEvent ? "Guest Check-In" : "Your Attendance QR Code"}
                   </h5>
                   {event.isMyEvent ? (
                     <>
-                      <div className="d-inline-block p-3 bg-light rounded-3 border mb-3 shadow-inner">
-                        <img
-                          src={event.eventAttendanceQr}
-                          alt="Attendance QR Code"
-                          style={{ width: "200px", height: "200px", objectFit: "contain" }}
-                        />
-                      </div>
-                      <p className="text-muted small mb-0" style={{ lineHeight: "1.4" }}>
-                        Show this QR code at the venue so invited guests can scan and mark their attendance.
-                      </p>
-                    </>
-                  ) : (
-                    <>
                       <p className="text-muted small mb-0 text-start" style={{ lineHeight: "1.4" }}>
-                        At the event? Scan the organizer&apos;s Event QR code to mark your attendance.
+                        Scan your guest&apos;s personal attendance QR code to verify and record their check-in.
                       </p>
                       <button
                         type="button"
@@ -2283,8 +2299,21 @@ function EventDetailsContent() {
                         className="btn btn-primary rounded-pill w-100 fw-semibold mt-3 shadow-xs"
                         style={{ background: "#3e56f0", border: "none", height: "42px", fontSize: "14px" }}
                       >
-                        <i className="fa-solid fa-qrcode me-2"></i> Scan Event QR
+                        <i className="fa-solid fa-qrcode me-2"></i> Scan Guest QR
                       </button>
+                    </>
+                  ) : (
+                    <>
+                      <div className="d-inline-block p-3 bg-light rounded-3 border mb-3 shadow-inner">
+                        <img
+                          src={guestQrCode || event.eventAttendanceQr}
+                          alt="Attendance QR Code"
+                          style={{ width: "200px", height: "200px", objectFit: "contain" }}
+                        />
+                      </div>
+                      <p className="text-muted small mb-0" style={{ lineHeight: "1.4" }}>
+                        Show this QR code to the organizer at the event to verify your attendance.
+                      </p>
                     </>
                   )}
                 </div>
@@ -3528,7 +3557,7 @@ function EventDetailsContent() {
                     <i className="fa-solid fa-qrcode me-2"></i> Attendance QR Scanner
                   </h5>
                   <p className="small mb-0 text-white-50">
-                    Scan the organizer&apos;s Event QR code to check in
+                    Scan guest attendance QR code to verify admission
                   </p>
                 </div>
                 <button
