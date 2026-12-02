@@ -886,22 +886,34 @@ export default function EventsPage() {
                                 <span className="bookmark-icon" title="Bookmark"></span>
 
                                 {/* Floating Premium Chat and Gallery Action Buttons */}
-                                <span
-                                  className="position-absolute d-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm border"
-                                  style={{ left: "15px", top: "15px", width: "36px", height: "36px", cursor: "pointer", zIndex: 10 }}
-                                  title="Event Chat"
-                                  onClick={(e) => handleOpenChat(evt, e)}
-                                >
-                                  <i className="bi bi-chat-dots-fill text-primary" style={{ fontSize: "15px" }}></i>
-                                </span>
-                                <span
-                                  className="position-absolute d-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm border"
-                                  style={{ left: "56px", top: "15px", width: "36px", height: "36px", cursor: "pointer", zIndex: 10 }}
-                                  title="Event Gallery"
-                                  onClick={(e) => handleOpenGallery(evt, e)}
-                                >
-                                  <i className="bi bi-images text-success" style={{ fontSize: "15px" }}></i>
-                                </span>
+                                {(() => {
+                                  const { hasAccess } = checkEventAccess(evt);
+                                  const isCompletedEvent = String(evt.status || "").toLowerCase() === "completed";
+                                  return (
+                                    <>
+                                      {hasAccess && (
+                                        <span
+                                          className="position-absolute d-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm border"
+                                          style={{ left: "15px", top: "15px", width: "36px", height: "36px", cursor: "pointer", zIndex: 10 }}
+                                          title="Event Chat"
+                                          onClick={(e) => handleOpenChat(evt, e)}
+                                        >
+                                          <i className="bi bi-chat-dots-fill text-primary" style={{ fontSize: "15px" }}></i>
+                                        </span>
+                                      )}
+                                      {hasAccess && isCompletedEvent && (
+                                        <span
+                                          className="position-absolute d-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm border"
+                                          style={{ left: "56px", top: "15px", width: "36px", height: "36px", cursor: "pointer", zIndex: 10 }}
+                                          title="Event Gallery"
+                                          onClick={(e) => handleOpenGallery(evt, e)}
+                                        >
+                                          <i className="bi bi-images text-success" style={{ fontSize: "15px" }}></i>
+                                        </span>
+                                      )}
+                                    </>
+                                  );
+                                })()}
                               </div>
 
                               {/* Card Text Content */}
