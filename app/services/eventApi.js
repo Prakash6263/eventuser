@@ -221,13 +221,48 @@ export const voteEventPollApi = async ({ pollId, optionId, action = "vote" }) =>
   });
 };
 
-// 20. Create Moyasar Payment API (iOS Payment Flow)
+// 20. Create Moyasar Payment API (Direct Moyasar API with iOS Publishable Key, since /api/payment is not mounted on backend)
+const MOYASAR_PUBLISHABLE_KEY =
+  process.env.NEXT_PUBLIC_MOYASAR_PUBLISHABLE_KEY ||
+  "pk_test_BGWVZ9xM9HuAU2VVhbcyYSNeR2UGGQmVHcFQyTiX";
+
 export const createMoyasarPaymentApi = async (payload) => {
-  return await apiRequest("/payment/create", {
+  const authHeader =
+    typeof btoa === "function"
+      ? `Basic ${btoa(`${MOYASAR_PUBLISHABLE_KEY}:`)}`
+      : `Basic ${Buffer.from(`${MOYASAR_PUBLISHABLE_KEY}:`).toString("base64")}`;
+
+  const callbackUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/event-details?id=${encodeURIComponent(payload.eventId || "")}`
+      : "https://eventuna.com/payment/callback";
+
+  const response = await fetch("https://api.moyasar.com/v1/payments", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: authHeader,
+    },
+    body: JSON.stringify({
+      amount: Math.round(Number(payload.amount) * 100),
+      currency: payload.currency || "SAR",
+      description: payload.description || "Eventuna Service Booking Payment",
+      callback_url: callbackUrl,
+      source: payload.source,
+    }),
   });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data?.status === "failed") {
+    const errMsg =
+      data?.source?.message ||
+      data?.message ||
+      (data?.errors ? Object.values(data.errors).flat().join(", ") : "") ||
+      "Payment gateway declined or failed.";
+    return { status: false, message: errMsg, data };
+  }
+
+  return { status: true, data };
 };
 
 // 21. Update Service Booking Payment Status API
