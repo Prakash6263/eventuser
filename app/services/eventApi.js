@@ -43,6 +43,13 @@ export const getEventNotesApi = async () => {
   });
 };
 
+// 5b. Get Additional Services API
+export const getAdditionalServicesApi = async () => {
+  return await apiRequest("/event/additional-services", {
+    method: "GET",
+  });
+};
+
 export const createEventApi = async (formData) => {
   return await apiRequest("/event/create-event", {
     method: "POST",
@@ -238,6 +245,7 @@ export const eventApi = {
   getPlacePreferences: getPlacePreferencesApi,
   getMerchantsByService: getMerchantsByServiceApi,
   getEventNotes: getEventNotesApi,
+  getAdditionalServices: getAdditionalServicesApi,
   createEvent: createEventApi,
   updateEvent: updateEventApi,
   updateEventStatus: updateEventStatusApi,

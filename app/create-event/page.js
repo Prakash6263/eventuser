@@ -7,7 +7,7 @@ import SiteHeader from "../components/Header";
 import Footer from "../components/Footer";
 import BrandLoader from "../components/BrandLoader";
 import styles from "./create-event.module.css";
-import { getEventTypesApi, getEventCategoriesByTypeIdApi, getPlacePreferencesApi, getMerchantsByServiceApi, getEventNotesApi, createEventApi, getMyCreatedEventsApi, markEventAsDraftApi } from "../services/eventApi";
+import { getEventTypesApi, getEventCategoriesByTypeIdApi, getPlacePreferencesApi, getMerchantsByServiceApi, getEventNotesApi, getAdditionalServicesApi, createEventApi, getMyCreatedEventsApi, markEventAsDraftApi } from "../services/eventApi";
 import { syncContactsApi, getAllUsersApi, getAddressesApi, addAddressApi } from "../services/authApi";
 import { makeReservationApi } from "../services/reservationApi";
 import CountryCodePicker from "../components/CountryCodePicker";
@@ -15,11 +15,22 @@ import { isLoggedIn } from "../services/apiClient";
 import { useLanguage } from "../context/LanguageContext";
 import Swal from "sweetalert2";
 
+const FALLBACK_ADDITIONAL_SERVICES = [
+  { _id: "686fb6edd46e9740ee8277f0", servicesName: "Catering", label: "Need Catering", icon: "fa-utensils" },
+  { _id: "686fb714d46e9740ee8277f2", servicesName: "Decoration & Lighting", label: "Need Decoration & Lighting", icon: "fa-lightbulb" },
+  { _id: "686fb723d46e9740ee8277f4", servicesName: "Photography", label: "Need Photographer", icon: "fa-camera" },
+  { _id: "686fb788d46e9740ee8277f6", servicesName: "Music Band and DJ", label: "Need Music Band & DJ", icon: "fa-music" },
+  { _id: "686fb7bad46e9740ee8277f8", servicesName: "Furniture Rentals", label: "Need Furniture / Chair Rentals", icon: "fa-chair" },
+  { _id: "686fb7e8d46e9740ee8277fa", servicesName: "Servants and Cleaning", label: "Need Servants & Cleaning", icon: "fa-broom" },
+  { _id: "686fb80bd46e9740ee8277fc", servicesName: "Entertainment & clown", label: "Need Entertainment & Clown", icon: "fa-face-laugh-beam" },
+];
+
 const steps = [
   { id: "date", label: "Date & time", icon: "fa-calendar-days" },
   { id: "category", label: "Event details", icon: "fa-shapes" },
   { id: "place", label: "Event place", icon: "fa-location-dot" },
   { id: "restaurants", label: "Venue", icon: "fa-utensils" },
+  { id: "additionalServices", label: "Additional services", icon: "fa-bell-concierge" },
   { id: "guests", label: "Guests", icon: "fa-user-group" },
   { id: "guestInfo", label: "Guest options", icon: "fa-clipboard-check" },
   { id: "registry", label: "Gift registry", icon: "fa-gift" },
@@ -136,6 +147,11 @@ export default function CreateEventPage() {
   // Event Notes API state
   const [eventNotesList, setEventNotesList] = useState([]);
   const [loadingNotes, setLoadingNotes] = useState(false);
+
+  // Additional Services API state (matches iOS AdditionalServiceVC)
+  const [additionalServicesList, setAdditionalServicesList] = useState(FALLBACK_ADDITIONAL_SERVICES);
+  const [loadingAdditionalServices, setLoadingAdditionalServices] = useState(false);
+  const [selectedAdditionalServiceIds, setSelectedAdditionalServiceIds] = useState([]);
 
   // Private address state variables
   const [savedAddresses, setSavedAddresses] = useState([]);
@@ -267,9 +283,29 @@ export default function CreateEventPage() {
       }
     }
 
+    async function loadAdditionalServices() {
+      setLoadingAdditionalServices(true);
+      try {
+        const res = await getAdditionalServicesApi();
+        const rawList = Array.isArray(res?.data)
+          ? res.data
+          : Array.isArray(res?.additionalServices)
+            ? res.additionalServices
+            : [];
+        if (res && res.status && rawList.length > 0) {
+          setAdditionalServicesList(rawList);
+        }
+      } catch (err) {
+        console.error("Failed to load additional services:", err);
+      } finally {
+        setLoadingAdditionalServices(false);
+      }
+    }
+
     loadEventTypes();
     loadPlacePreferences();
     loadEventNotes();
+    loadAdditionalServices();
     fetchSavedAddresses();
   }, [lang]);
 
@@ -661,6 +697,10 @@ export default function CreateEventPage() {
         formData.append("noteIds", JSON.stringify(selectedNoteIds));
       }
 
+      if (selectedAdditionalServiceIds.length > 0) {
+        formData.append("additionalServiceIds", JSON.stringify(selectedAdditionalServiceIds));
+      }
+
       // Validate and automatically sync any guests that do not have a valid MongoDB ObjectId
       const finalSelectedGuests = [];
       const isValidObjectId = (id) => /^[0-9a-fA-F]{24}$/.test(id);
@@ -946,20 +986,22 @@ export default function CreateEventPage() {
           setSubview("private-address");
           fetchSavedAddresses();
         } else if (selectedLocation) {
-          setStep("guests");
+          setStep("additionalServices");
           setSubview(null);
         }
       } else if (isMapOption) {
         if (subview !== "map-selector") {
           setSubview("map-selector");
         } else if (selectedLocation) {
-          setStep("guests");
+          setStep("additionalServices");
           setSubview(null);
         }
       } else {
-        setStep(isRestaurantOption ? "restaurants" : "guests");
+        setStep(isRestaurantOption ? "restaurants" : "additionalServices");
       }
     } else if (step === "restaurants") {
+      setStep("additionalServices");
+    } else if (step === "additionalServices") {
       setStep("guests");
     } else if (step === "guests") {
       const venueCap = Number(selectedLocation?.capacity || 0);
@@ -1063,7 +1105,7 @@ export default function CreateEventPage() {
     if (step === "category") setStep("date");
     else if (step === "place") setStep("category");
     else if (step === "restaurants") setStep("place");
-    else if (step === "guests") {
+    else if (step === "additionalServices") {
       if (isPrivateOption) {
         setStep("place");
         setSubview("private-address");
@@ -1073,6 +1115,9 @@ export default function CreateEventPage() {
       } else {
         setStep(isRestaurantOption ? "restaurants" : "place");
       }
+    }
+    else if (step === "guests") {
+      setStep("additionalServices");
     }
     else if (step === "guestInfo") setStep("guests");
     else if (step === "registry") setStep("guestInfo");
@@ -1700,7 +1745,7 @@ export default function CreateEventPage() {
                                 newAddr.address = `${newAddr.address1 || ""}, ${newAddr.address2 || ""}, ${newAddr.postcode || ""}`.replace(/^,\s*|,\s*$/g, '');
                                 setSelectedLocation(newAddr);
                               }
-                              setStep("guests");
+                              setStep("additionalServices");
                               setSubview(null);
                             } else {
                               throw new Error(res?.message || "Failed to save address.");
@@ -1763,6 +1808,15 @@ export default function CreateEventPage() {
                       />
                     )}
                     {step === "restaurants" && subview === "search" && <PlaceSearch search={placeSearch} setSearch={setPlaceSearch} onSelect={(coords) => { setFilterCoords(coords); setSubview(null); }} />}
+
+                    {step === "additionalServices" && !subview && (
+                      <AdditionalServicesStep
+                        servicesList={additionalServicesList}
+                        loading={loadingAdditionalServices}
+                        selectedIds={selectedAdditionalServiceIds}
+                        setSelectedIds={setSelectedAdditionalServiceIds}
+                      />
+                    )}
 
                     {step === "guests" && (
                       <GuestsStep
@@ -2121,6 +2175,7 @@ function getViewTitle(step, subview) {
     category: "What kind of event is it?",
     place: "Where will the event take place?",
     restaurants: "Choose a participating restaurant",
+    additionalServices: "Need any additional services?",
     guests: "Who would you like to invite?",
     guestInfo: "Set guest preferences",
     registry: "Add a gift registry",
@@ -2140,6 +2195,7 @@ function getViewDescription(step, subview) {
     category: "These details help guests understand the event at a glance.",
     place: "Choose the location option that works best for your event.",
     restaurants: "Select one venue or review its locations and details.",
+    additionalServices: "Select additional services from the list (optional) — we will guide you through vendor booking.",
     guests: "Search your contacts and select the people you want to invite.",
     guestInfo: "Decide how guests can respond and whether they can bring someone.",
     registry: "Connect an optional Amazon registry to your invitation.",
@@ -2672,6 +2728,71 @@ function PlaceSearch({ search, setSearch, onSelect }) {
           <div className="text-center py-4 text-muted small">No places found matching search.</div>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+function AdditionalServicesStep({ servicesList, loading, selectedIds, setSelectedIds }) {
+  const toggleService = (serviceId) => {
+    setSelectedIds((current) =>
+      current.includes(serviceId) ? current.filter((id) => id !== serviceId) : [...current, serviceId]
+    );
+  };
+
+  const getServiceMeta = (name = "") => {
+    const n = name.toLowerCase();
+    if (n.includes("catering")) return { icon: "fa-utensils", hint: "Food, buffet & catering services for your guests" };
+    if (n.includes("decor") || n.includes("light")) return { icon: "fa-lightbulb", hint: "Stage, floral & ambient lighting decoration" };
+    if (n.includes("photo") || n.includes("video")) return { icon: "fa-camera", hint: "Event photography & videography coverage" };
+    if (n.includes("music") || n.includes("dj") || n.includes("band")) return { icon: "fa-music", hint: "Live band, sound system & DJ entertainment" };
+    if (n.includes("furniture") || n.includes("chair") || n.includes("rent")) return { icon: "fa-chair", hint: "Tables, chairs, tents & seating rentals" };
+    if (n.includes("servant") || n.includes("clean")) return { icon: "fa-broom", hint: "Hospitality staff, servers & post-event cleaning" };
+    if (n.includes("entertain") || n.includes("clown")) return { icon: "fa-face-laugh-beam", hint: "Kids games, performers & live entertainment" };
+    return { icon: "fa-bell-concierge", hint: "Add this service to browse and book vendors after creating your event." };
+  };
+
+  return (
+    <div className={styles.notesLayout}>
+      {loading ? (
+        <div className="text-center py-4 text-muted">
+          <i className="fa-solid fa-spinner fa-spin me-2"></i> Loading additional services...
+        </div>
+      ) : servicesList && servicesList.length > 0 ? (
+        <div className={styles.notesList}>
+          {servicesList.map((item) => {
+            const id = item._id || item.id;
+            const name = item.servicesName || item.serviceName || item.name || item.label || "Service";
+            const isChecked = selectedIds.includes(id);
+            const meta = getServiceMeta(name);
+            return (
+              <label key={id} style={isChecked ? { borderColor: "#3e56f0", background: "#f7f8ff" } : undefined}>
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={() => toggleService(id)}
+                />
+                <span className={styles.noteCheck}>
+                  <i className="fa-solid fa-check"></i>
+                </span>
+                <span className="d-flex align-items-center gap-3 flex-grow-1">
+                  <span
+                    className="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                    style={{ width: "38px", height: "38px", background: "#f0efff", color: "#3e56f0" }}
+                  >
+                    <i className={`fa-solid ${meta.icon}`}></i>
+                  </span>
+                  <span>
+                    <strong>{name}</strong>
+                    <small>{meta.hint}</small>
+                  </span>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="text-center py-4 text-muted">No additional services available</div>
+      )}
     </div>
   );
 }

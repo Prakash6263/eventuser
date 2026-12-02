@@ -1883,6 +1883,62 @@ function EventDetailsContent() {
                 </div>
               )}
 
+              {/* Browse / Add Additional Services for Organizer */}
+              {event.isMyEvent && (() => {
+                const existingIds = new Set(
+                  (event.additionalServices || []).map((s) =>
+                    String(s.serviceId?._id || (typeof s.serviceId === "string" ? s.serviceId : ""))
+                  )
+                );
+                const availableServices = [
+                  { id: "686fb6edd46e9740ee8277f0", name: "Catering", icon: "fa-utensils", bg: "#eff6ff", color: "#3b82f6" },
+                  { id: "686fb714d46e9740ee8277f2", name: "Decoration & Lighting", icon: "fa-lightbulb", bg: "#fef3c7", color: "#d97706" },
+                  { id: "686fb723d46e9740ee8277f4", name: "Photography", icon: "fa-camera", bg: "#ecfdf5", color: "#10b981" },
+                  { id: "686fb788d46e9740ee8277f6", name: "Music Band and DJ", icon: "fa-music", bg: "#fdf2f8", color: "#db2777" },
+                  { id: "686fb7bad46e9740ee8277f8", name: "Furniture Rentals", icon: "fa-chair", bg: "#f5f3ff", color: "#8b5cf6" },
+                  { id: "686fb7e8d46e9740ee8277fa", name: "Servants and Cleaning", icon: "fa-broom", bg: "#f1f5f9", color: "#64748b" },
+                  { id: "686fb80bd46e9740ee8277fc", name: "Entertainment & clown", icon: "fa-face-laugh-beam", bg: "#fff7ed", color: "#f97316" },
+                ].filter((svc) => !existingIds.has(svc.id));
+
+                if (availableServices.length === 0) return null;
+
+                return (
+                  <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
+                    <div className="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+                      <h5 className="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                        <i className="fa-solid fa-bell-concierge text-primary"></i>
+                        Book Additional Services
+                      </h5>
+                      <span className="badge rounded-pill bg-light text-secondary px-2.5 py-1 small fw-semibold" style={{ fontSize: "11px" }}>
+                        {availableServices.length} Available
+                      </span>
+                    </div>
+                    <p className="text-muted small mb-3">
+                      Need catering, decor, photography, or rentals for this event? Choose a category to browse and book vendors.
+                    </p>
+                    <div className="d-flex flex-wrap gap-2">
+                      {availableServices.map((svc) => (
+                        <Link
+                          key={svc.id}
+                          href={`/merchants-by-service?serviceId=${svc.id}&serviceName=${encodeURIComponent(svc.name)}&eventId=${event.eventId}`}
+                          className="text-decoration-none d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 border bg-white shadow-sm"
+                          style={{ color: "#171925", fontSize: "13px", fontWeight: 600 }}
+                        >
+                          <span
+                            className="rounded-circle d-inline-flex align-items-center justify-content-center"
+                            style={{ width: "26px", height: "26px", background: svc.bg, color: svc.color, fontSize: "12px" }}
+                          >
+                            <i className={`fa-solid ${svc.icon}`}></i>
+                          </span>
+                          <span>{svc.name}</span>
+                          <i className="fa-solid fa-chevron-right text-muted" style={{ fontSize: "10px" }}></i>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* Event Discussion & Group Chat Card */}
               <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
                 <div className="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom">
