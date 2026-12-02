@@ -1825,7 +1825,7 @@ function EventDetailsContent() {
 
                       const rowContent = (
                         <div 
-                          className="d-flex align-items-center justify-content-between p-3 rounded-3 border border-light-subtle bg-white shadow-sm w-100 text-start" 
+                          className="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-3 p-3 rounded-3 border border-light-subtle bg-white shadow-sm w-100 text-start" 
                           style={{ 
                             cursor: isClickable ? 'pointer' : 'default',
                             transition: "transform 0.2s ease, box-shadow 0.2s ease",
@@ -1845,7 +1845,7 @@ function EventDetailsContent() {
                             }
                           }}
                         >
-                          <div className="d-flex align-items-center gap-3 overflow-hidden">
+                          <div className="d-flex align-items-center gap-3" style={{ minWidth: 0, flex: "1 1 auto" }}>
                             {/* Service Icon Box */}
                             <div 
                               className="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
@@ -1855,19 +1855,19 @@ function EventDetailsContent() {
                             </div>
 
                             {/* Service Text Details */}
-                            <div className="overflow-hidden">
+                            <div style={{ minWidth: 0, flex: "1 1 auto" }}>
                               <h6 className="fw-bold text-dark m-0 d-flex align-items-center gap-2 small text-truncate">
-                                {serviceName}
+                                <span className="text-truncate">{serviceName}</span>
                                 {isClickable && (
-                                  <i className="fa-solid fa-arrow-up-right-from-square text-primary" style={{ fontSize: "9px" }}></i>
+                                  <i className="fa-solid fa-arrow-up-right-from-square text-primary flex-shrink-0" style={{ fontSize: "9px" }}></i>
                                 )}
                               </h6>
                               {isClickable ? (
-                                <span className="text-primary small d-block fw-semibold" style={{ fontSize: "11px" }}>
+                                <span className="text-primary small d-block fw-semibold text-truncate" style={{ fontSize: "11.5px", marginTop: "2px" }}>
                                   Browse Service Providers
                                 </span>
                               ) : (
-                                <span className="text-muted small d-block" style={{ fontSize: "11px" }}>
+                                <span className="text-muted small d-block text-truncate" style={{ fontSize: "11.5px", marginTop: "2px" }}>
                                   Additional Event Requirement
                                 </span>
                               )}
@@ -1875,7 +1875,7 @@ function EventDetailsContent() {
                           </div>
 
                           {/* Status and Payment Badges */}
-                          <div className="d-flex align-items-center gap-2 flex-shrink-0 flex-wrap justify-content-end">
+                          <div className="d-flex align-items-center gap-2 flex-wrap justify-content-start justify-content-sm-end">
                             {/* Booking Status Badge */}
                             <span className="badge rounded-pill px-2 py-1 fw-semibold text-capitalize shadow-sm" style={{
                               fontSize: "10px",
@@ -1974,36 +1974,39 @@ function EventDetailsContent() {
                 if (availableServices.length === 0) return null;
 
                 return (
-                  <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
-                    <div className="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
-                      <h5 className="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                  <div className="card border-0 rounded-4 shadow-sm p-3 p-md-4 bg-white mb-4">
+                    <div className="d-flex align-items-center justify-content-between gap-2 mb-3 border-bottom pb-3">
+                      <h5 className="fw-bold text-dark m-0 d-flex align-items-center gap-2" style={{ fontSize: "16px" }}>
                         <i className="fa-solid fa-bell-concierge text-primary"></i>
-                        Book Additional Services
+                        <span>Book Additional Services</span>
                       </h5>
-                      <span className="badge rounded-pill bg-light text-secondary px-2.5 py-1 small fw-semibold" style={{ fontSize: "11px" }}>
+                      <span className="badge rounded-pill bg-light text-secondary px-2.5 py-1 small fw-semibold flex-shrink-0" style={{ fontSize: "11px" }}>
                         {availableServices.length} Available
                       </span>
                     </div>
                     <p className="text-muted small mb-3">
                       Need catering, decor, photography, or rentals for this event? Choose a category to browse and book vendors.
                     </p>
-                    <div className="d-flex flex-wrap gap-2">
+                    <div className="row g-2">
                       {availableServices.map((svc) => (
-                        <Link
-                          key={svc.id}
-                          href={`/merchants-by-service?serviceId=${svc.id}&serviceName=${encodeURIComponent(svc.name)}&eventId=${event.eventId}`}
-                          className="text-decoration-none d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 border bg-white shadow-sm"
-                          style={{ color: "#171925", fontSize: "13px", fontWeight: 600 }}
-                        >
-                          <span
-                            className="rounded-circle d-inline-flex align-items-center justify-content-center"
-                            style={{ width: "26px", height: "26px", background: svc.bg, color: svc.color, fontSize: "12px" }}
+                        <div key={svc.id} className="col-12 col-sm-6">
+                          <Link
+                            href={`/merchants-by-service?serviceId=${svc.id}&serviceName=${encodeURIComponent(svc.name)}&eventId=${event.eventId}`}
+                            className="text-decoration-none d-flex align-items-center justify-content-between gap-2 px-3 py-2.5 rounded-3 border bg-white shadow-xs w-100"
+                            style={{ color: "#171925", fontSize: "13px", fontWeight: 600, borderColor: "#e9eaf0" }}
                           >
-                            <i className={`fa-solid ${svc.icon}`}></i>
-                          </span>
-                          <span>{svc.name}</span>
-                          <i className="fa-solid fa-chevron-right text-muted" style={{ fontSize: "10px" }}></i>
-                        </Link>
+                            <span className="d-flex align-items-center gap-2 overflow-hidden">
+                              <span
+                                className="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                                style={{ width: "28px", height: "28px", background: svc.bg, color: svc.color, fontSize: "12px" }}
+                              >
+                                <i className={`fa-solid ${svc.icon}`}></i>
+                              </span>
+                              <span className="text-truncate">{svc.name}</span>
+                            </span>
+                            <i className="fa-solid fa-chevron-right text-muted flex-shrink-0" style={{ fontSize: "10px" }}></i>
+                          </Link>
+                        </div>
                       ))}
                     </div>
                   </div>
