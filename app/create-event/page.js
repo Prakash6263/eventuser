@@ -1133,70 +1133,170 @@ export default function CreateEventPage() {
         <main className={styles.mainSection}>
           <div className="container">
             {completed ? (
-              <section className={styles.successPanel} style={{ maxWidth: "680px", margin: "0 auto", padding: "36px 24px" }}>
-                <div 
-                  style={{ 
-                    width: "68px", 
-                    height: "68px", 
-                    borderRadius: "50%", 
-                    background: completionMode === "draft" ? "linear-gradient(135deg, #f59e0b, #d97706)" : "linear-gradient(135deg, #10b981, #059669)", 
-                    color: "#fff", 
-                    display: "flex", 
-                    alignItems: "center", 
-                    justifyContent: "center", 
-                    fontSize: "30px", 
-                    margin: "0 auto 16px",
-                    boxShadow: completionMode === "draft" ? "0 8px 20px rgba(245, 158, 11, 0.3)" : "0 8px 20px rgba(16, 185, 129, 0.3)"
-                  }}
-                >
-                  <i className={`fa-solid ${completionMode === "draft" ? "fa-file-lines" : "fa-circle-check"}`}></i>
+              <section
+                className={styles.successPanel}
+                style={{
+                  maxWidth: "660px",
+                  margin: "12px auto",
+                  padding: "32px 28px",
+                  background: "#ffffff",
+                  border: "1px solid #e9eaf0",
+                  borderRadius: "20px",
+                  boxShadow: "0 12px 32px rgba(23, 25, 37, 0.06)",
+                }}
+              >
+                <div className="text-center mb-4">
+                  <div
+                    style={{
+                      width: "56px",
+                      height: "56px",
+                      borderRadius: "16px",
+                      background: completionMode === "draft" ? "#fef3c7" : "#dcfce7",
+                      color: completionMode === "draft" ? "#d97706" : "#16a34a",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "24px",
+                      marginBottom: "14px",
+                    }}
+                  >
+                    <i className={`fa-solid ${completionMode === "draft" ? "fa-file-lines" : "fa-circle-check"}`}></i>
+                  </div>
+
+                  <div>
+                    <span
+                      className="d-inline-flex align-items-center gap-1 px-3 py-1 rounded-pill mb-2"
+                      style={{
+                        background: completionMode === "draft" ? "#fef3c7" : "#f0efff",
+                        color: completionMode === "draft" ? "#b45309" : "#3e56f0",
+                        fontSize: "12px",
+                        fontWeight: "700",
+                        letterSpacing: "0.4px",
+                      }}
+                    >
+                      {completionMode === "draft" ? "Draft Saved" : "Event Confirmation"}
+                    </span>
+                  </div>
+
+                  <h2 style={{ fontSize: "24px", fontWeight: "800", margin: "6px 0 6px", color: "#171925" }}>
+                    {eventTitle || "Created Event Details"}
+                  </h2>
+
+                  <p style={{ color: "#5d6270", fontSize: "14px", marginBottom: 0 }}>
+                    {completionMode === "draft"
+                      ? "Your event is saved as a draft. You can recall or continue editing anytime."
+                      : "Your event invitation has been created and published successfully."}
+                  </p>
                 </div>
-                
-                <span className="badge rounded-pill px-3 py-2 mb-2" style={{ background: completionMode === "draft" ? "#fef3c7" : "#d1fae5", color: completionMode === "draft" ? "#92400e" : "#065f46", fontSize: "13px", fontWeight: "700", letterSpacing: "0.5px" }}>
-                  {completionMode === "draft" ? "Draft Saved" : "Event Confirmation"}
-                </span>
-
-                <h2 style={{ fontSize: "26px", fontWeight: "700", margin: "8px 0 6px", color: "#111827" }}>
-                  {eventTitle || "Created Event Details"}
-                </h2>
-
-                <p style={{ color: "#6b7280", fontSize: "14.5px", marginBottom: "20px" }}>
-                  {completionMode === "draft"
-                    ? "Your event is saved as a draft. You can recall or continue editing anytime."
-                    : "Your event invitation has been created successfully."}
-                </p>
 
                 {recallMessage && (
-                  <div className={`alert ${recallMessage.type === "success" ? "alert-success" : "alert-danger"} text-center my-3 py-2.5 px-4 rounded-3 shadow-sm`} style={{ fontSize: "14px", fontWeight: "500" }}>
+                  <div
+                    className={`alert ${recallMessage.type === "success" ? "alert-success" : "alert-danger"} text-center my-3 py-2.5 px-4 rounded-3`}
+                    style={{ fontSize: "13.5px", fontWeight: "500" }}
+                  >
                     <i className={`fa-solid ${recallMessage.type === "success" ? "fa-circle-check" : "fa-circle-exclamation"} me-2`}></i>
                     {recallMessage.text}
                   </div>
                 )}
 
                 {/* Event Details Card */}
-                <div className="card border-0 shadow-sm rounded-4 text-start mb-4 overflow-hidden" style={{ background: "#ffffff", border: "1px solid #e5e7eb" }}>
+                <div
+                  className="text-start mb-4 overflow-hidden"
+                  style={{
+                    background: "#ffffff",
+                    border: "1px solid #e9eaf0",
+                    borderRadius: "16px",
+                  }}
+                >
                   {eventImage && (
-                    <div style={{ width: "100%", height: "220px", position: "relative", backgroundColor: "#f3f4f6" }}>
+                    <div style={{ width: "100%", height: "200px", position: "relative", backgroundColor: "#f7f8fc" }}>
                       <img src={eventImage} alt={eventTitle} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                      <div
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          background: "linear-gradient(180deg, rgba(23,25,37,0.05) 40%, rgba(23,25,37,0.45) 100%)",
+                        }}
+                      />
+                      <div
+                        className="d-flex justify-content-between align-items-center"
+                        style={{ position: "absolute", bottom: "12px", left: "14px", right: "14px" }}
+                      >
+                        <span
+                          className="px-3 py-1 rounded-pill"
+                          style={{ background: "rgba(255,255,255,0.95)", color: "#3e56f0", fontSize: "11.5px", fontWeight: "700" }}
+                        >
+                          {category} {eventType ? `• ${eventType}` : ""}
+                        </span>
+                        <span
+                          className="px-3 py-1 rounded-pill"
+                          style={{
+                            background: completionMode === "draft" ? "#fef3c7" : "#dcfce7",
+                            color: completionMode === "draft" ? "#92400e" : "#15803d",
+                            fontSize: "11.5px",
+                            fontWeight: "700",
+                          }}
+                        >
+                          {completionMode === "draft" ? "Draft" : "Published"}
+                        </span>
+                      </div>
                     </div>
                   )}
-                  <div className="card-body p-4">
-                    <div className="d-flex justify-content-between align-items-center mb-3">
-                      <span className="badge rounded-pill px-3 py-2" style={{ background: "#e0e7ff", color: "#4338ca", fontSize: "12px", fontWeight: "600" }}>
-                        {category} {eventType ? `• ${eventType}` : ""}
-                      </span>
-                      <span className="badge rounded-pill px-3 py-2" style={{ background: completionMode === "draft" ? "#fef3c7" : "#d1fae5", color: completionMode === "draft" ? "#92400e" : "#065f46", fontSize: "12px", fontWeight: "600" }}>
-                        {completionMode === "draft" ? "Draft" : "Published"}
-                      </span>
-                    </div>
+                  <div className="p-4">
+                    {!eventImage && (
+                      <div className="d-flex justify-content-between align-items-center mb-3">
+                        <span
+                          className="px-3 py-1 rounded-pill"
+                          style={{ background: "#f0efff", color: "#3e56f0", fontSize: "12px", fontWeight: "700" }}
+                        >
+                          {category} {eventType ? `• ${eventType}` : ""}
+                        </span>
+                        <span
+                          className="px-3 py-1 rounded-pill"
+                          style={{
+                            background: completionMode === "draft" ? "#fef3c7" : "#dcfce7",
+                            color: completionMode === "draft" ? "#92400e" : "#15803d",
+                            fontSize: "12px",
+                            fontWeight: "700",
+                          }}
+                        >
+                          {completionMode === "draft" ? "Draft" : "Published"}
+                        </span>
+                      </div>
+                    )}
 
                     <div className="row g-3 mb-3">
                       <div className="col-12 col-md-6">
-                        <div className="d-flex align-items-start" style={{ gap: "10px" }}>
-                          <i className="fa-solid fa-calendar-day text-primary mt-1 flex-shrink-0" style={{ fontSize: "16px" }}></i>
+                        <div
+                          className="d-flex align-items-start h-100"
+                          style={{
+                            gap: "12px",
+                            background: "#f7f8fc",
+                            border: "1px solid #e9eaf0",
+                            borderRadius: "12px",
+                            padding: "12px 14px",
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: "34px",
+                              height: "34px",
+                              borderRadius: "9px",
+                              background: "#f0efff",
+                              color: "#3e56f0",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              flexShrink: 0,
+                            }}
+                          >
+                            <i className="fa-solid fa-calendar-day" style={{ fontSize: "14px" }}></i>
+                          </div>
                           <div>
-                            <small className="text-muted d-block fw-semibold">Date & Time</small>
-                            <strong style={{ fontSize: "14px", color: "#1f2937" }}>
+                            <small style={{ color: "#5d6270", fontSize: "11.5px", fontWeight: 600 }} className="d-block">
+                              Date & Time
+                            </small>
+                            <strong style={{ fontSize: "13.5px", color: "#171925" }}>
                               {selectedDate} {["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][month]} {year}
                               {startTime ? `, ${startTime}` : ""} {endTime ? ` - ${endTime}` : ""}
                             </strong>
@@ -1205,11 +1305,36 @@ export default function CreateEventPage() {
                       </div>
 
                       <div className="col-12 col-md-6">
-                        <div className="d-flex align-items-start" style={{ gap: "10px" }}>
-                          <i className="fa-solid fa-location-dot text-danger mt-1 flex-shrink-0" style={{ fontSize: "16px" }}></i>
+                        <div
+                          className="d-flex align-items-start h-100"
+                          style={{
+                            gap: "12px",
+                            background: "#f7f8fc",
+                            border: "1px solid #e9eaf0",
+                            borderRadius: "12px",
+                            padding: "12px 14px",
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: "34px",
+                              height: "34px",
+                              borderRadius: "9px",
+                              background: "#f0efff",
+                              color: "#3e56f0",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              flexShrink: 0,
+                            }}
+                          >
+                            <i className="fa-solid fa-location-dot" style={{ fontSize: "14px" }}></i>
+                          </div>
                           <div>
-                            <small className="text-muted d-block fw-semibold">Venue / Location</small>
-                            <strong style={{ fontSize: "14px", color: "#1f2937" }}>
+                            <small style={{ color: "#5d6270", fontSize: "11.5px", fontWeight: 600 }} className="d-block">
+                              Venue / Location
+                            </small>
+                            <strong style={{ fontSize: "13.5px", color: "#171925" }}>
                               {createdMerchantName || selectedLocation?.addressName || selectedLocation?.address1 || place || "Not specified"}
                             </strong>
                           </div>
@@ -1218,23 +1343,39 @@ export default function CreateEventPage() {
                     </div>
 
                     {invitationMessage && (
-                      <div className="mb-3 p-3 rounded-3" style={{ background: "#f9fafb", borderLeft: "4px solid #5b5fc7" }}>
-                        <small className="text-muted d-block mb-1 fw-semibold">Invitation Message</small>
-                        <p className="mb-0 text-dark" style={{ fontSize: "13.5px", whiteSpace: "pre-line" }}>
+                      <div
+                        className="mb-3 p-3"
+                        style={{
+                          background: "#f7f8fc",
+                          border: "1px solid #e9eaf0",
+                          borderRadius: "12px",
+                        }}
+                      >
+                        <small style={{ color: "#5d6270", fontSize: "11.5px", fontWeight: 600 }} className="d-block mb-1">
+                          Invitation Message
+                        </small>
+                        <p className="mb-0" style={{ fontSize: "13.5px", color: "#171925", whiteSpace: "pre-line" }}>
                           {invitationMessage}
                         </p>
                       </div>
                     )}
 
                     {createdInvitationUrl && (
-                      <div className="mb-3 p-3 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2" style={{ background: "#f0fdf4", border: "1px solid #bbf7d0" }}>
+                      <div
+                        className="mb-3 p-3 d-flex flex-wrap align-items-center justify-content-between gap-2"
+                        style={{ background: "#f0efff", border: "1px solid #dce2fa", borderRadius: "12px" }}
+                      >
                         <div style={{ minWidth: "220px", flex: 1 }}>
-                          <small className="text-success fw-bold d-block mb-0.5"><i className="fa-solid fa-link me-1"></i> Public Invitation Link</small>
-                          <span className="text-dark small text-truncate d-block" style={{ fontSize: "12.5px" }}>{createdInvitationUrl}</span>
+                          <small className="fw-bold d-block mb-0.5" style={{ color: "#3e56f0", fontSize: "12px" }}>
+                            <i className="fa-solid fa-link me-1"></i> Public Invitation Link
+                          </small>
+                          <span className="text-truncate d-block" style={{ fontSize: "12.5px", color: "#171925" }}>
+                            {createdInvitationUrl}
+                          </span>
                         </div>
                         <button
                           type="button"
-                          className="btn btn-sm btn-success rounded-pill px-3 fw-semibold shadow-sm"
+                          className="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
                           onClick={() => {
                             if (typeof navigator !== "undefined" && navigator.clipboard) {
                               navigator.clipboard.writeText(createdInvitationUrl);
