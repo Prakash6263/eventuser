@@ -984,13 +984,19 @@ function EventDetailsContent() {
       setSubmitting(true);
       setApiMessage({ type: "", text: "" });
 
+      const canBringAlongGuests =
+        String(event?.bringGuests || "").toLowerCase() === "yes" &&
+        Number(event?.maxGuests || 0) > 0;
+
       const payload = {
         status: "accepted",
-        along_guest: String(alongGuest ?? "0").trim(),
         thanks_message: thanksMessage || "",
         suggestion_message: suggestionMessage || "",
         eventId: event.eventId
       };
+      if (canBringAlongGuests) {
+        payload.along_guest = String(alongGuest ?? "0").trim();
+      }
 
       const res = await apiRequest("/event/respond-to-invitation", {
         method: "POST",
@@ -1000,7 +1006,7 @@ function EventDetailsContent() {
       if (res && res.status) {
         setApiMessage({ type: "success", text: res.message || "Invitation accepted successfully!" });
         // Update local event status state to trigger UI update
-        const updatedEvent = { ...event, status: "accepted" };
+        const updatedEvent = { ...event, status: "accepted", invitationStatus: "accepted" };
         setEvent(updatedEvent);
         
         setTimeout(() => {
@@ -3103,19 +3109,24 @@ function EventDetailsContent() {
                   ></textarea>
                 </div>
 
-                {/* Can bring along guests text input */}
-                <div className="mb-2">
-                  <label className="form-label text-dark small fw-bold mb-1.5">Can bring along guests</label>
-                  <input
-                    type="number"
-                    min="0"
-                    className="form-control border-light-subtle shadow-sm rounded-pill px-4"
-                    placeholder="0"
-                    value={alongGuest}
-                    onChange={(e) => setAlongGuest(e.target.value)}
-                    style={{ fontSize: "14px", height: "42px", borderColor: "#e5e7eb" }}
-                  />
-                </div>
+                {/* Can bring along guests text input (only when allowed by organizer) */}
+                {String(event?.bringGuests || "").toLowerCase() === "yes" && Number(event?.maxGuests || 0) > 0 && (
+                  <div className="mb-2">
+                    <label className="form-label text-dark small fw-bold mb-1.5">
+                      Can bring along guests <span className="text-muted fw-normal">(Max {event.maxGuests})</span>
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      max={event.maxGuests}
+                      className="form-control border-light-subtle shadow-sm rounded-pill px-4"
+                      placeholder="0"
+                      value={alongGuest}
+                      onChange={(e) => setAlongGuest(e.target.value)}
+                      style={{ fontSize: "14px", height: "42px", borderColor: "#e5e7eb" }}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Modern Action Footer */}
