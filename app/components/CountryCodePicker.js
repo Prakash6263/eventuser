@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { countryCodes } from "../utils/countryCodes";
 
-export default function CountryCodePicker({ value, onChange, className, style }) {
+export default function CountryCodePicker({ value, onChange, className, style, compact = false }) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const dropdownRef = useRef(null);
@@ -29,16 +29,31 @@ export default function CountryCodePicker({ value, onChange, className, style })
   }, []);
 
   return (
-    <div className="position-relative w-100" ref={dropdownRef}>
+    <div className={`position-relative ${compact ? "" : "w-100"}`} ref={dropdownRef} dir="ltr" style={compact ? { flexShrink: 0 } : undefined}>
       {/* Trigger Button - Shows ONLY the number code (e.g. +91) without short country name/flag */}
       <button
         type="button"
-        className={className || "btn bg-white rounded-pill border-light-subtle h_50 px-3 d-flex align-items-center justify-content-center gap-2 w-100 shadow-sm"}
-        style={style || {
-          border: isOpen ? "2px solid #5b67f1" : "1px solid #e9ecef",
-          background: "#f8f9fa",
-          transition: "all 0.2s ease-in-out",
-        }}
+        className={
+          className ||
+          (compact
+            ? "btn border-0 bg-transparent px-2 py-1 d-inline-flex align-items-center gap-2"
+            : "btn bg-white rounded-pill border-light-subtle h_50 px-3 d-flex align-items-center justify-content-center gap-2 w-100 shadow-sm")
+        }
+        style={
+          style ||
+          (compact
+            ? {
+                borderRight: "1px solid #e2e8f0",
+                borderRadius: 0,
+                paddingRight: "10px",
+                color: "#171925",
+              }
+            : {
+                border: isOpen ? "2px solid #3e56f0" : "1px solid #e9ecef",
+                background: "#f8f9fa",
+                transition: "all 0.2s ease-in-out",
+              })
+        }
         onClick={() => setIsOpen(!isOpen)}
       >
         <span className="fw-semibold text-dark mx-auto" style={{ fontSize: "15px" }}>
@@ -62,20 +77,37 @@ export default function CountryCodePicker({ value, onChange, className, style })
           }}
         >
           {/* Search Box */}
-          <div className="p-1 mb-2 position-relative">
+          <div
+            className="mb-2 d-flex align-items-center gap-2"
+            style={{
+              backgroundColor: "#f7f8fc",
+              borderRadius: "10px",
+              border: "1px solid #e9eaf0",
+              padding: "0 10px",
+              height: "36px",
+            }}
+          >
+            <i
+              className="fa-solid fa-magnifying-glass"
+              style={{ fontSize: "12px", color: "#94a3b8", flexShrink: 0 }}
+            ></i>
             <input
               type="text"
-              className="form-control form-control-sm rounded-pill ps-4 pe-3 bg-light border-0"
               placeholder="Search country..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               autoFocus
-              style={{ fontSize: "13px", height: "36px" }}
+              style={{
+                flex: 1,
+                minWidth: 0,
+                border: "none",
+                outline: "none",
+                background: "transparent",
+                fontSize: "13px",
+                color: "#171925",
+                padding: 0,
+              }}
             />
-            <i
-              className="fa-solid fa-magnifying-glass position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"
-              style={{ fontSize: "12px" }}
-            ></i>
           </div>
 
           {/* Country List */}

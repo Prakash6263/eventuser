@@ -145,17 +145,30 @@ export default function SignupPage() {
                   {/* Mobile Number with Country Code */}
                   <div className="form-group mb-3">
                     <label className="form-label text-secondary small fw-medium mb-1">Mobile Number*</label>
-                    <div className="input-group">
+                    <div
+                      dir="ltr"
+                      className="d-flex align-items-center bg-white rounded-3"
+                      style={{
+                        height: "50px",
+                        border: "1px solid #dee2e6",
+                        paddingLeft: "8px",
+                        paddingRight: "12px",
+                        gap: "8px",
+                      }}
+                    >
                       <CountryCodePicker
+                        compact
                         value={countryCode}
                         onChange={(val) => setCountryCode(val)}
                       />
                       <input
                         type="tel"
-                        className="form-control rounded-end-3 h_50"
+                        inputMode="numeric"
+                        className="border-0 bg-transparent flex-grow-1 h-100"
                         placeholder="Enter mobile number"
                         value={mobile}
-                        onChange={(e) => setMobile(e.target.value)}
+                        onChange={(e) => setMobile(e.target.value.replace(/[^0-9]/g, ""))}
+                        style={{ outline: "none", fontSize: "14px", color: "#171925", minWidth: 0 }}
                         required
                       />
                     </div>
