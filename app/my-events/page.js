@@ -40,15 +40,18 @@ export default function MyEventsPage() {
       try {
         // Fetch user profile
         let currentUserId = "";
+        let currentUserName = "";
         const profRes = await authService.getUserProfile();
         if (profRes && profRes.status && profRes.user) {
           setProfile(profRes.user);
           currentUserId = String(profRes.user._id || profRes.user.id || "");
+          currentUserName = profRes.user.fullName || profRes.user.name || "";
         } else {
           const localUser = authService.getUser();
           if (localUser) {
             setProfile(localUser);
             currentUserId = String(localUser._id || localUser.id || "");
+            currentUserName = localUser.fullName || localUser.name || "";
           }
         }
 
@@ -189,12 +192,24 @@ export default function MyEventsPage() {
               resolvedImg = `https://eventuna.com/api/event/${resolvedImg}`;
             }
 
+            const resolvedOrganizer =
+              evt.eventcreator?.fullName ||
+              evt.eventcreator?.name ||
+              evt.eventCreator?.fullName ||
+              evt.eventCreator?.name ||
+              evt.userId?.fullName ||
+              evt.userId?.name ||
+              evt.creator?.fullName ||
+              evt.creator?.name ||
+              evt.organizerName ||
+              (evt.sourceType === "created" ? (currentUserName || "You") : "Event Organizer");
+
             return {
               id: evt._id,
               title: evt.eventTitle || "Untitled Event",
               date: formattedDate,
               location: locationStr,
-              organizer: evt.eventcreator?.fullName || "Unknown Organizer",
+              organizer: resolvedOrganizer,
               status: uiStatus,
               badgeClass: badgeClass,
               img: resolvedImg,
