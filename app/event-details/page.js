@@ -2884,11 +2884,29 @@ function EventDetailsContent() {
                       </h6>
                       <div className="d-flex gap-2 overflow-x-auto pb-2">
                         {event.serviceLocationId.locationPhotoVideoList.map((media, idx) => {
-                          const imgKey = media.thumbnail || media.file;
-                          const imgUrl = imgKey.startsWith("http") ? imgKey : `https://event-una-image-bucket.s3.ap-south-1.amazonaws.com/merchant/locationPhotoVideo/${imgKey}`;
+                          const imgKey = media.thumbnailUrl || media.url || media.thumbnail || media.file || "";
+                          if (!imgKey) return null;
+                          const cleanKey = imgKey.replace(/^\/+/, "");
+                          const imgUrl = cleanKey.startsWith("http")
+                            ? cleanKey
+                            : cleanKey.startsWith("merchant/")
+                              ? `https://event-una-image-bucket.s3.ap-south-1.amazonaws.com/${cleanKey}`
+                              : `https://event-una-image-bucket.s3.ap-south-1.amazonaws.com/merchant/locations/${cleanKey}`;
                           return (
                             <div key={media._id || idx} className="rounded-3 overflow-hidden border shadow-sm flex-shrink-0" style={{ width: "120px", height: "80px" }}>
-                              <img src={imgUrl} alt={media.description || "Venue photo"} className="w-100 h-100 object-fit-cover" />
+                              <img
+                                src={imgUrl}
+                                alt={media.description || "Venue photo"}
+                                className="w-100 h-100 object-fit-cover"
+                                onError={(e) => {
+                                  if (!e.currentTarget.dataset.fallbackTried && !cleanKey.startsWith("http")) {
+                                    e.currentTarget.dataset.fallbackTried = "1";
+                                    e.currentTarget.src = `https://event-una-image-bucket.s3.ap-south-1.amazonaws.com/merchant/locationPhotoVideo/${cleanKey}`;
+                                  } else {
+                                    e.currentTarget.parentElement.style.display = "none";
+                                  }
+                                }}
+                              />
                             </div>
                           );
                         })}
