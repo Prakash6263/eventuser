@@ -1771,8 +1771,16 @@ function EventDetailsContent() {
                         return bSid && resolvedServiceId && bSid === String(resolvedServiceId);
                       });
                       const effectiveStatus = (matchedBooking?.status || service.status || "Pending").toLowerCase();
-                      const isPaid = ["yes", "paid", "success"].includes((service.paymentStatus || "").toLowerCase()) || effectiveStatus === "confirmed";
-                      const canPay = event.isMyEvent && matchedBooking && ["accepted", "approved"].includes(effectiveStatus) && !isPaid;
+                      const isPaid =
+                        ["yes", "paid", "success"].includes((service.paymentStatus || "").toLowerCase()) ||
+                        ["yes", "paid", "success"].includes((matchedBooking?.paymentStatus || "").toLowerCase()) ||
+                        Boolean(matchedBooking?.transactionId) ||
+                        Boolean(matchedBooking?.invoiceLink);
+                      const canPay =
+                        event.isMyEvent &&
+                        matchedBooking &&
+                        ["accepted", "approved", "confirmed"].includes(effectiveStatus) &&
+                        !isPaid;
                       const invoiceHref = matchedBooking?.invoiceLink
                         ? (matchedBooking.invoiceLink.startsWith("http") ? matchedBooking.invoiceLink : `https://eventuna.com/api${matchedBooking.invoiceLink}`)
                         : "";
