@@ -2281,12 +2281,28 @@ function EventDetailsContent() {
             <div className="col-lg-4">
               <div className="sticky-top" style={{ top: "24px", zIndex: 10 }}>
 
-              {/* Event Attendance QR Code Card (Organizer scans Guest QR, Accepted Guest shows Personal QR) */}
-              {(event.isMyEvent || (String(event.invitationStatus || "").toLowerCase() === "accepted" && (guestQrCode || event.eventAttendanceQr))) && (
+              {/* Event Attendance QR Code Card (Organizer scans Guest QR, Accepted Guest shows Personal QR or Checked-In badge) */}
+              {(() => {
+                let currentUId = "";
+                try {
+                  const su = typeof window !== "undefined" ? localStorage.getItem("eventuna-user") : null;
+                  const pu = su ? JSON.parse(su) : null;
+                  currentUId = String(pu?.userId || pu?._id || pu?.id || "");
+                } catch {}
+                const myGuestEntry = (event.selectedGuests || []).find(
+                  (g) => currentUId && String(g.userId || g.id) === currentUId
+                );
+                const isGuestCheckedIn = Boolean(myGuestEntry?.attendance_status);
+                const isAcceptedGuest = String(event.invitationStatus || "").toLowerCase() === "accepted";
+
+                if (!event.isMyEvent && !isAcceptedGuest) return null;
+                if (!event.isMyEvent && !isGuestCheckedIn && !(guestQrCode || event.eventAttendanceQr)) return null;
+
+                return (
                 <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4 text-center">
                   <h5 className="fw-bold text-dark mb-3 text-start">
                     <i className="fa-solid fa-qrcode text-primary me-2"></i>
-                    {event.isMyEvent ? "Guest Check-In" : "Your Attendance QR Code"}
+                    {event.isMyEvent ? "Guest Check-In" : isGuestCheckedIn ? "Event Attendance" : "Your Attendance QR Code"}
                   </h5>
                   {event.isMyEvent ? (
                     <>
@@ -2302,6 +2318,14 @@ function EventDetailsContent() {
                         <i className="fa-solid fa-qrcode me-2"></i> Scan Guest QR
                       </button>
                     </>
+                  ) : isGuestCheckedIn ? (
+                    <div className="p-3 rounded-3 bg-success bg-opacity-10 border border-success-subtle text-success">
+                      <i className="fa-solid fa-circle-check fs-3 mb-2 d-block"></i>
+                      <div className="fw-bold" style={{ fontSize: "15px" }}>Checked In</div>
+                      <small className="text-success-emphasis d-block mt-1">
+                        Your attendance has been verified for this event.
+                      </small>
+                    </div>
                   ) : (
                     <>
                       <div className="d-inline-block p-3 bg-light rounded-3 border mb-3 shadow-inner">
@@ -2317,7 +2341,8 @@ function EventDetailsContent() {
                     </>
                   )}
                 </div>
-              )}
+                );
+              })()}
 
               {/* Date & Time Widget */}
               <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
