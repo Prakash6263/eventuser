@@ -1702,8 +1702,27 @@ function EventDetailsContent() {
                 </div>
               )}
 
-              {/* Additional Services Card */}
-              {event.additionalServices && event.additionalServices.length > 0 && (
+              {/* Additional Services & Booked Services Card */}
+              {(() => {
+                const baseServices = Array.isArray(event.additionalServices) ? event.additionalServices : [];
+                const seenSids = new Set(
+                  baseServices.map((s) => String(s.serviceId?._id || (typeof s.serviceId === "string" ? s.serviceId : ""))).filter(Boolean)
+                );
+                const extraFromBookings = (serviceBookings || [])
+                  .filter((b) => {
+                    const bSid = String(b.additionalServiceId?._id || b.additionalServiceId || "");
+                    return bSid && !seenSids.has(bSid);
+                  })
+                  .map((b) => ({
+                    _id: `booking-${b._id}`,
+                    serviceId: b.additionalServiceId,
+                    status: b.status || "requested",
+                    paymentStatus: b.paymentStatus || (b.transactionId ? "yes" : "no"),
+                  }));
+                const mergedServices = [...baseServices, ...extraFromBookings];
+                if (mergedServices.length === 0) return null;
+
+                return (
                 <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
                   <div className="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
                     <h5 className="fw-bold text-dark m-0 d-flex align-items-center gap-2">
@@ -1711,12 +1730,12 @@ function EventDetailsContent() {
                       Additional Services Requested
                     </h5>
                     <span className="badge rounded-pill bg-light text-secondary px-2.5 py-1 small fw-semibold" style={{ fontSize: "11px" }}>
-                      {event.additionalServices.length} {event.additionalServices.length === 1 ? 'Service' : 'Services'}
+                      {mergedServices.length} {mergedServices.length === 1 ? 'Service' : 'Services'}
                     </span>
                   </div>
 
                   <div className="d-flex flex-column gap-3">
-                    {event.additionalServices.map((service, index) => {
+                    {mergedServices.map((service, index) => {
                       const knownServiceNames = {
                         "686fb6ced46e9740ee8277ec": "Restaurants",
                         "686fb6dcd46e9740ee8277ee": "Facility",
@@ -1881,15 +1900,19 @@ function EventDetailsContent() {
                     })}
                   </div>
                 </div>
-              )}
+                );
+              })()}
 
               {/* Browse / Add Additional Services for Organizer */}
               {event.isMyEvent && (() => {
-                const existingIds = new Set(
-                  (event.additionalServices || []).map((s) =>
+                const existingIds = new Set([
+                  ...(event.additionalServices || []).map((s) =>
                     String(s.serviceId?._id || (typeof s.serviceId === "string" ? s.serviceId : ""))
-                  )
-                );
+                  ),
+                  ...(serviceBookings || []).map((b) =>
+                    String(b.additionalServiceId?._id || b.additionalServiceId || "")
+                  ),
+                ].filter(Boolean));
                 const availableServices = [
                   { id: "686fb6edd46e9740ee8277f0", name: "Catering", icon: "fa-utensils", bg: "#eff6ff", color: "#3b82f6" },
                   { id: "686fb714d46e9740ee8277f2", name: "Decoration & Lighting", icon: "fa-lightbulb", bg: "#fef3c7", color: "#d97706" },
