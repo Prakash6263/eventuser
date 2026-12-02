@@ -118,11 +118,12 @@ export default function EventMediaModal({ activeGalleryEvent, onClose }) {
         : 0;
 
     const isLiked =
-      !!m.isLiked ||
-      !!m.isLikedByUser ||
+      Boolean(m.isLiked) ||
+      Boolean(m.isLikedByCurrentUser) ||
+      Boolean(m.isLikedByUser) ||
       (Array.isArray(m.likes) &&
-        currentUserId &&
-        m.likes.some((l) => String(l?._id || l) === currentUserId));
+        Boolean(currentUserId) &&
+        m.likes.some((l) => String(l?.userId?._id || l?.userId || l?._id || l) === String(currentUserId)));
 
     return {
       id: rawId,
@@ -331,6 +332,30 @@ export default function EventMediaModal({ activeGalleryEvent, onClose }) {
     try {
       const res = await likeMediaApi(mediaId);
       if (res && res.status) {
+        if (res.data && (typeof res.data.likesCount === "number" || typeof res.data.isLiked === "boolean")) {
+          setMediaList((prev) =>
+            prev.map((item) =>
+              item.id === mediaId
+                ? {
+                    ...item,
+                    likesCount: typeof res.data.likesCount === "number" ? res.data.likesCount : item.likesCount,
+                    isLiked: typeof res.data.isLiked === "boolean" ? res.data.isLiked : item.isLiked,
+                  }
+                : item
+            )
+          );
+          if (selectedPhoto && selectedPhoto.id === mediaId) {
+            setSelectedPhoto((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    likesCount: typeof res.data.likesCount === "number" ? res.data.likesCount : prev.likesCount,
+                    isLiked: typeof res.data.isLiked === "boolean" ? res.data.isLiked : prev.isLiked,
+                  }
+                : null
+            );
+          }
+        }
         showToast(res.message || "Updated like status");
       } else {
         fetchMedia();
