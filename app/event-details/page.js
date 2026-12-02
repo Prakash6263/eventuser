@@ -1972,7 +1972,8 @@ function EventDetailsContent() {
                 );
               })()}
 
-              {/* Event Discussion & Group Chat Card */}
+              {/* Event Discussion & Group Chat Card (Only for Organizer & Accepted Attendees) */}
+              {(event.isMyEvent || String(event.invitationStatus || "").toLowerCase() === "accepted") && (
               <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
                 <div className="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom">
                   <div className="d-flex align-items-center" style={{ gap: "12px" }}>
@@ -2049,6 +2050,7 @@ function EventDetailsContent() {
                   </Link>
                 </div>
               </div>
+              )}
 
               {/* Venue Highlights & Directions Showcase Card */}
               <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">

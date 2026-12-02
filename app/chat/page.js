@@ -69,10 +69,17 @@ function ChatContent() {
           if (res.data._id && (!chatIdRef.current || chatIdRef.current !== res.data._id)) {
             chatIdRef.current = res.data._id;
             setChatId(res.data._id);
+          } else if (!res.data._id && !chatIdRef.current) {
+            setLoading(false);
           }
+        } else {
+          setError(res?.message || "Unable to access group chat. Please accept the event invitation first.");
+          setLoading(false);
         }
       } catch (err) {
         console.error("Failed to load group details:", err);
+        setError(err?.message || "Unable to access group chat. Please accept the event invitation first.");
+        setLoading(false);
       }
     }
     fetchGroupDetails();
