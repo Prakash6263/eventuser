@@ -223,11 +223,17 @@ function MerchantDetailsContent() {
   const allProducts = useMemo(() => {
     if (!merchant) return [];
     const direct = Array.isArray(merchant.products) ? merchant.products : [];
-    const fromMenu = Array.isArray(merchant.menu)
-      ? merchant.menu.flatMap((cat) => (Array.isArray(cat?.products) ? cat.products : []))
-      : [];
+    const collectFromGroups = (groups) =>
+      Array.isArray(groups)
+        ? groups.flatMap((cat) => [
+            ...(Array.isArray(cat?.products) ? cat.products : []),
+            ...(Array.isArray(cat?.items) ? cat.items : []),
+          ])
+        : [];
+    const fromMenu = collectFromGroups(merchant.menu);
+    const fromAllItemList = collectFromGroups(merchant.allitemlist);
     const seen = new Set();
-    return [...direct, ...fromMenu].filter((p) => {
+    return [...direct, ...fromMenu, ...fromAllItemList].filter((p) => {
       const pid = p?._id || p?.id;
       if (!pid || seen.has(pid)) return false;
       seen.add(pid);
