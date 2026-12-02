@@ -220,7 +220,22 @@ function MerchantDetailsContent() {
   const handleDecrease = (id) => setQuantities(prev => ({ ...prev, [id]: Math.max(0, (prev[id] || 0) - 1) }));
   const handleRemove = (id) => setQuantities(prev => { const n = { ...prev }; delete n[id]; return n; });
 
-  const selectedProducts = (merchant?.products || []).filter(p => (quantities[p._id] || 0) > 0);
+  const allProducts = useMemo(() => {
+    if (!merchant) return [];
+    const direct = Array.isArray(merchant.products) ? merchant.products : [];
+    const fromMenu = Array.isArray(merchant.menu)
+      ? merchant.menu.flatMap((cat) => (Array.isArray(cat?.products) ? cat.products : []))
+      : [];
+    const seen = new Set();
+    return [...direct, ...fromMenu].filter((p) => {
+      const pid = p?._id || p?.id;
+      if (!pid || seen.has(pid)) return false;
+      seen.add(pid);
+      return true;
+    });
+  }, [merchant]);
+
+  const selectedProducts = allProducts.filter(p => (quantities[p._id] || 0) > 0);
 
   // ── Price computation ──
   const subtotal = selectedProducts.reduce((s, p) => s + (p.price * (quantities[p._id] || 0)), 0);
@@ -393,7 +408,7 @@ function MerchantDetailsContent() {
   //  BOOKING OVERLAY – Step 1: Select Items
   // ─────────────────────────────────────────────────────────────────
   if (bookingStep === 1) {
-    const productsList = merchant.products || [];
+    const productsList = allProducts;
     const mIdForChat = merchant.merchant?._id || merchant.merchant?.id || merchant.merchantId?._id || merchant.merchantId || merchant._id || merchant.id || "";
     return (
       <>
@@ -1147,11 +1162,11 @@ function MerchantDetailsContent() {
                 )}
 
                 {/* Menu / Products */}
-                {merchant.products?.length > 0 && (
+                {allProducts.length > 0 && (
                   <div className="cardx p-4 mb-4">
                     <h4 className="fw-bold text-dark mb-4">Menu</h4>
                     <div className="row g-3">
-                      {merchant.products.map(prod => (
+                      {allProducts.map(prod => (
                         <div key={prod._id} className="col-12 col-sm-6">
                           <div className="border rounded-3 p-3 h-100 bg-white shadow-sm d-flex flex-column justify-content-between">
                             <div>
