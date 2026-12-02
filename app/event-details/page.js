@@ -2252,32 +2252,40 @@ function EventDetailsContent() {
             <div className="col-lg-4">
               <div className="sticky-top" style={{ top: "24px", zIndex: 10 }}>
 
-              {/* Event Attendance QR Code Card */}
-              {event.eventAttendanceQr && (
+              {/* Event Attendance QR Code Card (Organizer shows QR, Accepted Guest scans it via /self-attendance/scan) */}
+              {event.eventAttendanceQr && (event.isMyEvent || String(event.invitationStatus || "").toLowerCase() === "accepted") && (
                 <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4 text-center">
                   <h5 className="fw-bold text-dark mb-3 text-start">
                     <i className="fa-solid fa-qrcode text-primary me-2"></i>
-                    Attendance QR Code
+                    {event.isMyEvent ? "Event Check-In QR Code" : "Event Check-In"}
                   </h5>
-                  <div className="d-inline-block p-3 bg-light rounded-3 border mb-3 shadow-inner">
-                    <img
-                      src={event.eventAttendanceQr}
-                      alt="Attendance QR Code"
-                      style={{ width: "200px", height: "200px", objectFit: "contain" }}
-                    />
-                  </div>
-                  <p className="text-muted small mb-0" style={{ lineHeight: "1.4" }}>
-                    Scan this QR code to check in or verify attendance at the event.
-                  </p>
-                  {event.isMyEvent && (
-                    <button
-                      type="button"
-                      onClick={() => setShowCheckInModal(true)}
-                      className="btn btn-primary rounded-pill w-100 fw-semibold mt-3 shadow-xs"
-                      style={{ background: "#3e56f0", border: "none", height: "42px", fontSize: "14px" }}
-                    >
-                      <i className="fa-solid fa-qrcode me-2"></i> Scan Guest QR
-                    </button>
+                  {event.isMyEvent ? (
+                    <>
+                      <div className="d-inline-block p-3 bg-light rounded-3 border mb-3 shadow-inner">
+                        <img
+                          src={event.eventAttendanceQr}
+                          alt="Attendance QR Code"
+                          style={{ width: "200px", height: "200px", objectFit: "contain" }}
+                        />
+                      </div>
+                      <p className="text-muted small mb-0" style={{ lineHeight: "1.4" }}>
+                        Show this QR code at the venue so invited guests can scan and mark their attendance.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-muted small mb-0 text-start" style={{ lineHeight: "1.4" }}>
+                        At the event? Scan the organizer&apos;s Event QR code to mark your attendance.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setShowCheckInModal(true)}
+                        className="btn btn-primary rounded-pill w-100 fw-semibold mt-3 shadow-xs"
+                        style={{ background: "#3e56f0", border: "none", height: "42px", fontSize: "14px" }}
+                      >
+                        <i className="fa-solid fa-qrcode me-2"></i> Scan Event QR
+                      </button>
+                    </>
                   )}
                 </div>
               )}
@@ -3520,7 +3528,7 @@ function EventDetailsContent() {
                     <i className="fa-solid fa-qrcode me-2"></i> Attendance QR Scanner
                   </h5>
                   <p className="small mb-0 text-white-50">
-                    Scan guest attendance QR code to verify admission
+                    Scan the organizer&apos;s Event QR code to check in
                   </p>
                 </div>
                 <button
