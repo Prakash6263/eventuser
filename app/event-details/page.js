@@ -1437,14 +1437,30 @@ function EventDetailsContent() {
                           <small className="text-muted">How was your event experience? Rate and share your review.</small>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowRatingModal(true)}
-                        disabled={hasRated}
-                        className="btn btn-sm btn-warning rounded-pill px-4 py-2 fw-bold text-dark shadow-xs"
-                      >
-                        <i className="fa-solid fa-star me-1 text-dark"></i> {hasRated ? "Rating Submitted" : "Rate Event"}
-                      </button>
+                      <div className="d-flex flex-wrap align-items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowRatingModal(true)}
+                          disabled={hasRated}
+                          className="btn btn-sm btn-warning rounded-pill px-4 py-2 fw-bold text-dark shadow-xs"
+                        >
+                          <i className="fa-solid fa-star me-1 text-dark"></i> {hasRated ? "Rating Submitted" : "Rate Event"}
+                        </button>
+                        {event.isMyEvent && (event.selectedRestaurant || serviceBookings.length > 0) && (
+                          <Link
+                            href={`/merchant-details?id=${encodeURIComponent(
+                              event.selectedRestaurant ||
+                                serviceBookings[0]?.merchantId?._id ||
+                                serviceBookings[0]?.merchantId ||
+                                ""
+                            )}`}
+                            className="btn btn-sm btn-outline-dark rounded-pill px-4 py-2 fw-bold shadow-xs text-decoration-none"
+                            style={{ background: "#ffffff" }}
+                          >
+                            <i className="fa-solid fa-store me-1 text-primary"></i> Rate Vendor
+                          </Link>
+                        )}
+                      </div>
                     </div>
                   )}
 
