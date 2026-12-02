@@ -2890,19 +2890,31 @@ function GuestsStep({ guests: guestResults, search, setSearch, selectedGuests, t
       ) : (
         <>
           <div className={styles.guestList}>
-            {guestResults.map((guest) => (
+            {guestResults.map((guest) => {
+              const initial = ((guest.name || guest.fullName || "G").trim() || "G").slice(0, 1).toUpperCase();
+              const hasPic = typeof guest.profilePic === "string" && /^https?:\/\//i.test(guest.profilePic.trim());
+              return (
               <label key={guest.id}>
                 <span className={styles.avatar}>
-                  {guest.profilePic ? (
-                    <img
-                      src={guest.profilePic}
-                      alt={guest.name}
-                      width={38}
-                      height={38}
-                      style={{ borderRadius: "50%", objectFit: "cover" }}
-                    />
+                  {hasPic ? (
+                    <>
+                      <img
+                        src={guest.profilePic}
+                        alt={guest.name}
+                        width={38}
+                        height={38}
+                        style={{ borderRadius: "50%", objectFit: "cover" }}
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                          if (e.currentTarget.nextElementSibling) {
+                            e.currentTarget.nextElementSibling.style.display = "inline";
+                          }
+                        }}
+                      />
+                      <span style={{ display: "none" }}>{initial}</span>
+                    </>
                   ) : (
-                    ((guest.name || guest.fullName || "G").trim() || "G").slice(0, 1).toUpperCase()
+                    initial
                   )}
                 </span>
                 <span className={styles.guestMeta}>
@@ -2921,7 +2933,8 @@ function GuestsStep({ guests: guestResults, search, setSearch, selectedGuests, t
                   <i className="fa-solid fa-check"></i>
                 </span>
               </label>
-            ))}
+              );
+            })}
           </div>
           {guestResults.length > 0 && selectedGuests.length === 0 && (
             <div className="alert alert-warning py-2.5 px-3 mt-3 mb-0 d-flex align-items-center gap-2 rounded-3" style={{ fontSize: "13.5px" }}>
