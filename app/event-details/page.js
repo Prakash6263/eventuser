@@ -1873,16 +1873,18 @@ function EventDetailsContent() {
                             )}
 
                             {isPaid && invoiceHref && (
-                              <a
-                                href={invoiceHref}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={(e) => e.stopPropagation()}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  window.open(invoiceHref, "_blank", "noopener,noreferrer");
+                                }}
                                 className="btn btn-sm btn-outline-primary rounded-pill px-2 py-1 fw-semibold"
                                 style={{ fontSize: "10.5px" }}
                               >
                                 <i className="fa-solid fa-file-invoice me-1"></i>Invoice
-                              </a>
+                              </button>
                             )}
                           </div>
                         </div>
