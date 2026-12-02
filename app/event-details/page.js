@@ -1538,7 +1538,8 @@ function EventDetailsContent() {
                 </div>
               )}
 
-              {/* Guest List Card */}
+              {/* Guest List Card (Organizer Only) */}
+              {event.isMyEvent && (
               <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
                 <div className="d-flex align-items-center mb-4 pb-3 border-bottom" style={{ gap: "12px" }}>
                   <div
@@ -1671,6 +1672,7 @@ function EventDetailsContent() {
                   <p className="text-muted mb-0 small">No guests invited yet.</p>
                 )}
               </div>
+              )}
 
               {/* Special Notes Card */}
               {event.selectedNotes && event.selectedNotes.length > 0 && (
@@ -1702,8 +1704,9 @@ function EventDetailsContent() {
                 </div>
               )}
 
-              {/* Additional Services & Booked Services Card */}
+              {/* Additional Services & Booked Services Card (Organizer Only) */}
               {(() => {
+                if (!event.isMyEvent) return null;
                 const baseServices = Array.isArray(event.additionalServices) ? event.additionalServices : [];
                 const seenSids = new Set(
                   baseServices.map((s) => String(s.serviceId?._id || (typeof s.serviceId === "string" ? s.serviceId : ""))).filter(Boolean)
