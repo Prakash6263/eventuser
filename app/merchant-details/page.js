@@ -29,6 +29,8 @@ function MerchantDetailsContent() {
   // ── Booking flow state ──
   const [bookingStep, setBookingStep] = useState(0); // 0=off, 1=select items, 2=cart review, 3=payment
   const [quantities, setQuantities] = useState({});   // { productId: qty }
+  const [menuSearch, setMenuSearch] = useState("");
+  const [selectedMenuCategory, setSelectedMenuCategory] = useState("All");
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [bookingLoading, setBookingLoading] = useState(false);
@@ -225,21 +227,43 @@ function MerchantDetailsContent() {
     const direct = Array.isArray(merchant.products) ? merchant.products : [];
     const collectFromGroups = (groups) =>
       Array.isArray(groups)
-        ? groups.flatMap((cat) => [
-            ...(Array.isArray(cat?.products) ? cat.products : []),
-            ...(Array.isArray(cat?.items) ? cat.items : []),
-          ])
+        ? groups.flatMap((cat) => {
+            const catName = cat?.name || cat?.categoryName || "";
+            const list = [
+              ...(Array.isArray(cat?.products) ? cat.products : []),
+              ...(Array.isArray(cat?.items) ? cat.items : []),
+            ];
+            return list.map((p) => ({ ...p, _categoryName: p?._categoryName || catName }));
+          })
         : [];
     const fromMenu = collectFromGroups(merchant.menu);
     const fromAllItemList = collectFromGroups(merchant.allitemlist);
     const seen = new Set();
-    return [...direct, ...fromMenu, ...fromAllItemList].filter((p) => {
+    return [...fromAllItemList, ...fromMenu, ...direct].filter((p) => {
       const pid = p?._id || p?.id;
       if (!pid || seen.has(pid)) return false;
       seen.add(pid);
       return true;
     });
   }, [merchant]);
+
+  const menuCategories = useMemo(() => {
+    const names = Array.from(new Set(allProducts.map((p) => p._categoryName).filter(Boolean)));
+    return names.length > 0 ? ["All", ...names] : [];
+  }, [allProducts]);
+
+  const filteredMenuProducts = useMemo(() => {
+    return allProducts.filter((p) => {
+      const matchesCat = selectedMenuCategory === "All" || p._categoryName === selectedMenuCategory;
+      const q = menuSearch.trim().toLowerCase();
+      const matchesQuery =
+        !q ||
+        (p.name || "").toLowerCase().includes(q) ||
+        (p.description || "").toLowerCase().includes(q) ||
+        (p._categoryName || "").toLowerCase().includes(q);
+      return matchesCat && matchesQuery;
+    });
+  }, [allProducts, selectedMenuCategory, menuSearch]);
 
   const selectedProducts = allProducts.filter(p => (quantities[p._id] || 0) > 0);
 
@@ -1167,43 +1191,210 @@ function MerchantDetailsContent() {
                   </div>
                 )}
 
-                {/* Menu / Products */}
+                {/* Menu / Products (E-Commerce Catalog Grid) */}
                 {allProducts.length > 0 && (
                   <div className="cardx p-4 mb-4">
-                    <h4 className="fw-bold text-dark mb-4">Menu</h4>
-                    <div className="row g-3">
-                      {allProducts.map(prod => (
-                        <div key={prod._id} className="col-12 col-sm-6">
-                          <div className="border rounded-3 p-3 h-100 bg-white shadow-sm d-flex flex-column justify-content-between">
-                            <div>
-                              <div className="rounded-2 overflow-hidden mb-3" style={{ height: "160px" }}>
-                                <img
-                                  src={getProductImage(prod.photo)}
-                                  alt={prod.name}
-                                  className="w-100 h-100"
-                                  style={{ objectFit: "cover" }}
-                                  onError={e => { e.target.onerror = null; e.target.src = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80"; }}
-                                />
-                              </div>
-                              <h5 className="fw-bold text-dark mb-1">{prod.name}</h5>
-                              <p className="text-muted small mb-3" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
-                                {prod.description}
-                              </p>
-                            </div>
-                            <div className="border-top pt-2 d-flex justify-content-between align-items-center">
-                              <span className="small text-muted">Price</span>
-                              <span className="fw-bold text-primary fs-5">SAR {prod.price}</span>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
+                    <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                      <div className="d-flex align-items-center gap-2">
+                        <h4 className="fw-bold text-dark m-0">Menu &amp; Packages</h4>
+                        <span
+                          className="badge rounded-pill px-2.5 py-1 fw-semibold"
+                          style={{ background: "#f0efff", color: "#3e56f0", fontSize: "12px" }}
+                        >
+                          {allProducts.length} {allProducts.length === 1 ? "Item" : "Items"}
+                        </span>
+                      </div>
+                      <div className="position-relative" style={{ minWidth: "220px", flex: "0 1 260px" }}>
+                        <i
+                          className="fa-solid fa-magnifying-glass position-absolute text-muted"
+                          style={{ left: "12px", top: "50%", transform: "translateY(-50%)", fontSize: "12px" }}
+                        ></i>
+                        <input
+                          type="text"
+                          value={menuSearch}
+                          onChange={(e) => setMenuSearch(e.target.value)}
+                          placeholder="Search dishes or packages..."
+                          className="form-control form-control-sm rounded-pill ps-4"
+                          style={{ paddingLeft: "32px", borderColor: "#e2e8f0", fontSize: "13px", height: "36px" }}
+                        />
+                      </div>
                     </div>
+
+                    {menuCategories.length > 0 && (
+                      <div className="d-flex flex-wrap gap-2 mb-4">
+                        {menuCategories.map((cat) => {
+                          const active = selectedMenuCategory === cat;
+                          return (
+                            <button
+                              key={cat}
+                              type="button"
+                              onClick={() => setSelectedMenuCategory(cat)}
+                              className="btn btn-sm rounded-pill px-3 py-1 fw-semibold"
+                              style={{
+                                fontSize: "12.5px",
+                                background: active ? "#3e56f0" : "#f8fafc",
+                                color: active ? "#ffffff" : "#475569",
+                                border: active ? "1px solid #3e56f0" : "1px solid #e2e8f0",
+                              }}
+                            >
+                              {cat}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {filteredMenuProducts.length === 0 ? (
+                      <div className="text-center py-4 text-muted small">
+                        No items match &ldquo;{menuSearch}&rdquo;.
+                      </div>
+                    ) : (
+                      <div className="row g-3">
+                        {filteredMenuProducts.map((prod) => {
+                          const qty = quantities[prod._id] || 0;
+                          const canAddToCart = Boolean(eventId && additionalServiceId);
+                          return (
+                            <div key={prod._id} className="col-12 col-sm-6">
+                              <div
+                                className="rounded-4 p-3 h-100 bg-white d-flex flex-column justify-content-between"
+                                style={{
+                                  border: qty > 0 ? "1.5px solid #3e56f0" : "1px solid #e9eaf0",
+                                  boxShadow: qty > 0 ? "0 8px 24px rgba(62, 86, 240, 0.1)" : "0 2px 10px rgba(23, 25, 37, 0.04)",
+                                  transition: "all 0.2s ease",
+                                }}
+                              >
+                                <div>
+                                  <div className="position-relative rounded-3 overflow-hidden mb-3" style={{ height: "170px", background: "#f8fafc" }}>
+                                    <img
+                                      src={getProductImage(prod.photo)}
+                                      alt={prod.name}
+                                      className="w-100 h-100"
+                                      style={{ objectFit: "cover" }}
+                                      onError={(e) => {
+                                        e.target.onerror = null;
+                                        e.target.src = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80";
+                                      }}
+                                    />
+                                    {prod._categoryName && (
+                                      <span
+                                        className="position-absolute top-0 start-0 m-2 badge rounded-pill px-2.5 py-1 fw-semibold"
+                                        style={{ background: "rgba(23, 25, 37, 0.72)", color: "#fff", fontSize: "11px", backdropFilter: "blur(4px)" }}
+                                      >
+                                        {prod._categoryName}
+                                      </span>
+                                    )}
+                                    {qty > 0 && (
+                                      <span
+                                        className="position-absolute top-0 end-0 m-2 badge rounded-pill px-2.5 py-1 fw-bold"
+                                        style={{ background: "#3e56f0", color: "#fff", fontSize: "11px" }}
+                                      >
+                                        {qty} in Cart
+                                      </span>
+                                    )}
+                                  </div>
+                                  <h6 className="fw-bold text-dark mb-1" style={{ fontSize: "15.5px" }}>{prod.name}</h6>
+                                  <p
+                                    className="text-muted small mb-3"
+                                    style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "36px" }}
+                                  >
+                                    {prod.description || "Prepared fresh for your event guests."}
+                                  </p>
+                                </div>
+
+                                <div className="border-top pt-3 d-flex justify-content-between align-items-center gap-2">
+                                  <div>
+                                    <span className="d-block text-muted" style={{ fontSize: "11px", lineHeight: 1 }}>Price</span>
+                                    <span className="fw-bold" style={{ color: "#3e56f0", fontSize: "17px" }}>SAR {prod.price}</span>
+                                  </div>
+
+                                  {canAddToCart && (
+                                    qty === 0 ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleIncrease(prod._id)}
+                                        className="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1"
+                                        style={{ background: "#f0efff", color: "#3e56f0", border: "1px solid rgba(62, 86, 240, 0.2)", fontSize: "13px" }}
+                                      >
+                                        <i className="fa-solid fa-plus" style={{ fontSize: "11px" }}></i> Add
+                                      </button>
+                                    ) : (
+                                      <div
+                                        className="d-inline-flex align-items-center rounded-pill p-1"
+                                        style={{ background: "#f0efff", border: "1px solid rgba(62, 86, 240, 0.25)" }}
+                                      >
+                                        <button
+                                          type="button"
+                                          onClick={() => handleDecrease(prod._id)}
+                                          className="btn btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
+                                          style={{ width: "26px", height: "26px", background: "#fff", color: "#3e56f0", fontSize: "12px" }}
+                                        >
+                                          <i className="fa-solid fa-minus"></i>
+                                        </button>
+                                        <span className="fw-bold px-2.5 text-dark" style={{ fontSize: "13px", minWidth: "28px", textAlign: "center" }}>{qty}</span>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleIncrease(prod._id)}
+                                          className="btn btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
+                                          style={{ width: "26px", height: "26px", background: "#3e56f0", color: "#fff", fontSize: "12px" }}
+                                        >
+                                          <i className="fa-solid fa-plus"></i>
+                                        </button>
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
 
-              {/* Right column – Sidebar */}
+              {/* Right column – Sticky Sidebar */}
               <div className="col-lg-4">
+                <div style={{ position: "sticky", top: "92px" }}>
+                {/* Live Mini-Cart when items are added */}
+                {eventId && additionalServiceId && selectedProducts.length > 0 && (
+                  <div className="cardx p-4 mb-4" style={{ border: "1.5px solid #3e56f0", background: "#ffffff" }}>
+                    <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                      <h5 className="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                        <i className="fa-solid fa-bag-shopping" style={{ color: "#3e56f0" }}></i>
+                        Your Order
+                      </h5>
+                      <span className="badge rounded-pill px-2.5 py-1 fw-semibold" style={{ background: "#f0efff", color: "#3e56f0", fontSize: "11px" }}>
+                        {selectedProducts.reduce((sum, p) => sum + (quantities[p._id] || 0), 0)} Items
+                      </span>
+                    </div>
+                    <div className="d-flex flex-column gap-2 mb-3" style={{ maxHeight: "220px", overflowY: "auto" }}>
+                      {selectedProducts.map((p) => (
+                        <div key={p._id} className="d-flex align-items-center justify-content-between gap-2 py-1">
+                          <div className="text-truncate" style={{ flex: 1 }}>
+                            <div className="fw-semibold text-dark text-truncate" style={{ fontSize: "13px" }}>{p.name}</div>
+                            <div className="text-muted" style={{ fontSize: "11.5px" }}>SAR {p.price} × {quantities[p._id]}</div>
+                          </div>
+                          <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>
+                            SAR {(p.price * (quantities[p._id] || 0)).toFixed(0)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="border-top pt-3 d-flex justify-content-between align-items-center mb-3">
+                      <span className="text-muted fw-medium" style={{ fontSize: "14px" }}>Subtotal</span>
+                      <span className="fw-bold" style={{ color: "#3e56f0", fontSize: "18px" }}>SAR {subtotal.toFixed(2)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setBookingStep(2)}
+                      className="btn w-100 rounded-pill py-2.5 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2"
+                      style={{ background: "linear-gradient(135deg,#3e56f0,#2563eb)", border: "none", color: "#fff", fontSize: "14.5px" }}
+                    >
+                      Proceed to Checkout <i className="fa-solid fa-arrow-right"></i>
+                    </button>
+                  </div>
+                )}
                 <div className="cardx p-4 mb-4">
                   <h5 className="fw-bold text-dark mb-3">Merchant details</h5>
                   <ul className="list-unstyled m-0 d-flex flex-column gap-3" style={{ fontSize: "14px" }}>
@@ -1225,10 +1416,12 @@ function MerchantDetailsContent() {
                       <span className="text-muted">Phone</span>
                       <a href={`tel:${merchant.phone || merchant.mobile}`} className="text-primary text-decoration-none fw-medium">{merchant.phone || merchant.mobile || "N/A"}</a>
                     </li>
-                    <li className="d-flex justify-content-between align-items-center pb-2 border-bottom">
-                      <span className="text-muted">Email</span>
-                      <a href={`mailto:${merchant.email}`} className="text-primary text-decoration-none fw-medium text-truncate" style={{ maxWidth: "180px" }}>{merchant.email}</a>
-                    </li>
+                    {(merchant.email || merchant.merchant?.email) && (
+                      <li className="d-flex justify-content-between align-items-center pb-2 border-bottom">
+                        <span className="text-muted">Email</span>
+                        <a href={`mailto:${merchant.email || merchant.merchant?.email}`} className="text-primary text-decoration-none fw-medium text-truncate" style={{ maxWidth: "180px" }}>{merchant.email || merchant.merchant?.email}</a>
+                      </li>
+                    )}
                     {merchant.webUrl && (
                       <li className="d-flex justify-content-between align-items-center">
                         <span className="text-muted">Website</span>
@@ -1252,14 +1445,14 @@ function MerchantDetailsContent() {
 
                   {/* BOOK SERVICE – launches 3-step flow */}
                   {eventId && additionalServiceId && (
-                    <div className="mt-4">
+                    <div className="mt-3">
                       <button
                         type="button"
-                        onClick={() => { setQuantities({}); setBookingStep(1); }}
+                        onClick={() => setBookingStep(selectedProducts.length > 0 ? 2 : 1)}
                         className="btn w-100 rounded-pill py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2"
                         style={{ background: "linear-gradient(135deg,#3e56f0,#2563eb)", border: "none", color: "#fff", fontSize: "15px" }}
                       >
-                        <i className="fa-regular fa-calendar-check"></i> BOOK SERVICE
+                        <i className="fa-regular fa-calendar-check"></i> {selectedProducts.length > 0 ? "PROCEED TO CHECKOUT" : "BOOK SERVICE"}
                       </button>
                     </div>
                   )}
@@ -1305,6 +1498,7 @@ function MerchantDetailsContent() {
                     </div>
                   </div>
                 )}
+                </div>
               </div>
             </div>
           </div>
