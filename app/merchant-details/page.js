@@ -1021,23 +1021,6 @@ function MerchantDetailsContent() {
               >
                 <i className="fa-solid fa-arrow-left"></i> Back
               </button>
-
-              {allBanners.length > 1 && (
-                <div
-                  className="d-flex align-items-center gap-2 px-3 py-1 rounded-pill shadow-sm"
-                  style={{
-                    background: "rgba(0, 0, 0, 0.55)",
-                    backdropFilter: "blur(8px)",
-                    border: "1px solid rgba(255, 255, 255, 0.25)",
-                    fontSize: "12px",
-                    fontWeight: "600",
-                    letterSpacing: "0.5px"
-                  }}
-                >
-                  <i className="fa-solid fa-camera"></i>
-                  <span>{activeBannerIndex + 1} / {allBanners.length}</span>
-                </div>
-              )}
             </div>
           </div>
 
