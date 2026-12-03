@@ -2405,36 +2405,38 @@ function EventDetailsContent() {
 
               {/* Date & Time Widget */}
               <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
-                <h5 className="fw-bold text-dark mb-4">
-                  <i className="fa-regular fa-clock text-primary me-2"></i>
-                  Date & Time
+                <h5 className="fw-bold text-dark mb-4 d-flex align-items-center" style={{ gap: "10px" }}>
+                  <i className="fa-regular fa-clock text-primary flex-shrink-0"></i>
+                  <span>{t("events.dateTime", "Date & Time")}</span>
                 </h5>
-                <div className="d-flex align-items-center mb-3">
+                <div className="d-flex align-items-center mb-3" style={{ gap: "14px" }}>
                   <div
-                    className="rounded-3 d-flex align-items-center justify-content-center me-3 shadow-sm flex-shrink-0"
+                    className="rounded-3 d-flex align-items-center justify-content-center shadow-sm flex-shrink-0"
                     style={{ width: "48px", height: "48px", background: "#e0e7ff", color: "#4f46e5", fontSize: "20px" }}
                   >
                     <i className="fa-regular fa-calendar-days"></i>
                   </div>
                   <div>
                     <h6 className="fw-bold mb-1 text-dark">
-                      {event.selectedDate} {monthName} 2026
+                      {`${event.selectedDate || ""} ${monthName || ""}`.trim().match(/\b20\d{2}\b/)
+                        ? `${event.selectedDate || ""} ${monthName || ""}`.trim()
+                        : `${event.selectedDate || ""} ${monthName || ""} 2026`.trim()}
                     </h6>
-                    <span className="text-muted small">Event Date</span>
+                    <span className="text-muted small">{t("details.eventDate", "Event Date")}</span>
                   </div>
                 </div>
-                <div className="d-flex align-items-center">
+                <div className="d-flex align-items-center" style={{ gap: "14px" }}>
                   <div
-                    className="rounded-3 d-flex align-items-center justify-content-center me-3 shadow-sm flex-shrink-0"
+                    className="rounded-3 d-flex align-items-center justify-content-center shadow-sm flex-shrink-0"
                     style={{ width: "48px", height: "48px", background: "#ecfdf5", color: "#059669", fontSize: "20px" }}
                   >
                     <i className="fa-regular fa-clock"></i>
                   </div>
                   <div>
-                    <h6 className="fw-bold mb-1 text-dark">
+                    <h6 className="fw-bold mb-1 text-dark" dir="ltr" style={{ unicodeBidi: "isolate" }}>
                       {event.startTime || "--:--"} - {event.endTime || "--:--"}
                     </h6>
-                    <span className="text-muted small">Event Time</span>
+                    <span className="text-muted small">{t("details.eventTime", "Event Time")}</span>
                   </div>
                 </div>
               </div>

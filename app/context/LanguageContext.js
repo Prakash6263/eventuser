@@ -203,6 +203,8 @@ const TRANSLATIONS = {
     "create.addServicesTitle": "Need any additional services?",
     "create.addServicesSubtitle": "Select additional services from the list (optional) — we will guide you through vendor booking.",
     "create.noServices": "No additional services available",
+    "details.eventDate": "Event Date",
+    "details.eventTime": "Event Time",
   },
   ar: {
     // Navigation & Footer
@@ -404,6 +406,8 @@ const TRANSLATIONS = {
     "create.addServicesTitle": "هل تحتاج إلى خدمات إضافية؟",
     "create.addServicesSubtitle": "اختر الخدمات الإضافية من القائمة (اختياري) وسنرشدك لحجز الموردين.",
     "create.noServices": "لا توجد خدمات إضافية متاحة",
+    "details.eventDate": "تاريخ الفعالية",
+    "details.eventTime": "وقت الفعالية",
   },
 };
 
