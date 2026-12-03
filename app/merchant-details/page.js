@@ -47,7 +47,13 @@ function MerchantDetailsContent() {
 
   const handleSubmitMerchantRating = async (e) => {
     if (e) e.preventDefault();
-    const mId = merchant?._id || merchant?.id;
+    const mId =
+      merchant?.merchant?._id ||
+      merchant?.merchant?.id ||
+      merchant?.merchantId?._id ||
+      merchant?.merchantId ||
+      merchant?._id ||
+      merchant?.id;
     if (!mId) return;
     try {
       setMerchantRatingSubmitting(true);
