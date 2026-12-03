@@ -2140,20 +2140,26 @@ function EventDetailsContent() {
                   )}
                 </div>
 
-                <div className="row g-4 pt-1 align-items-stretch">
+                <div className="row g-3 pt-1 align-items-stretch">
                   <div className="col-12 col-lg-7">
-                    <div className="d-flex flex-column h-100 justify-content-center gap-2.5">
+                    <div
+                      className="d-flex flex-column h-100 justify-content-start p-3 rounded-3"
+                      style={{ gap: "10px", background: "#f8fafc", border: "1px solid #eef2f6" }}
+                    >
+                      <span className="text-muted small text-uppercase fw-bold d-block" style={{ fontSize: "10.5px", letterSpacing: "0.5px" }}>
+                        Venue Details
+                      </span>
                       <h6 className="fw-bold text-dark mb-0" style={{ fontSize: "16px", lineHeight: "1.35" }}>
                         {displayRestaurantName}
                       </h6>
                       <p className="text-secondary mb-0 d-flex align-items-start gap-2" style={{ fontSize: "13px", lineHeight: "1.5" }}>
                         <span
-                          className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0 mt-0.5"
-                          style={{ width: "24px", height: "24px", background: "#f0efff", color: "#3e56f0" }}
+                          className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                          style={{ width: "24px", height: "24px", background: "#f0efff", color: "#3e56f0", marginTop: "1px" }}
                         >
                           <i className="bi bi-pin-map-fill" style={{ fontSize: "11px", lineHeight: 1 }}></i>
                         </span>
-                        <span className="pt-0.5">{venueDisplay}</span>
+                        <span>{venueDisplay}</span>
                       </p>
                       {displayPhone && (
                         <div>
