@@ -2142,81 +2142,36 @@ function EventDetailsContent() {
 
                 <div className="row g-4 pt-1 align-items-stretch">
                   <div className="col-12 col-lg-7">
-                    <div className="d-flex flex-column h-100 justify-content-between gap-3">
-                      <div className="d-flex flex-column gap-2">
-                        <h6 className="fw-bold text-dark mb-0" style={{ fontSize: "16px", lineHeight: "1.35" }}>
-                          {displayRestaurantName}
-                        </h6>
-                        <p className="text-secondary mb-0 d-flex align-items-start gap-2" style={{ fontSize: "13px", lineHeight: "1.5" }}>
-                          <span
-                            className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0 mt-0.5"
-                            style={{ width: "24px", height: "24px", background: "#f0efff", color: "#3e56f0" }}
-                          >
-                            <i className="bi bi-pin-map-fill" style={{ fontSize: "11px", lineHeight: 1 }}></i>
-                          </span>
-                          <span className="pt-0.5">{venueDisplay}</span>
-                        </p>
-                        {displayPhone && (
-                          <div>
-                            <a
-                              href={`tel:${displayPhone.replace(/[^0-9+]/g, "")}`}
-                              className="text-decoration-none text-secondary small d-inline-flex align-items-center gap-2"
-                              style={{ fontSize: "13px" }}
-                            >
-                              <span
-                                className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
-                                style={{ width: "24px", height: "24px", background: "#eff6ff", color: "#3e56f0" }}
-                              >
-                                <i className="bi bi-telephone-fill" style={{ fontSize: "11px", lineHeight: 1 }}></i>
-                              </span>
-                              <span className="fw-semibold text-dark">{displayPhone}</span>
-                            </a>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="pt-2 border-top d-flex flex-wrap align-items-center gap-2" style={{ borderColor: "#f1f5f9" }}>
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueDisplay)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn btn-outline-primary rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center justify-content-center text-nowrap"
-                          style={{ fontSize: "12.5px", gap: "7px", height: "36px" }}
+                    <div className="d-flex flex-column h-100 justify-content-center gap-2.5">
+                      <h6 className="fw-bold text-dark mb-0" style={{ fontSize: "16px", lineHeight: "1.35" }}>
+                        {displayRestaurantName}
+                      </h6>
+                      <p className="text-secondary mb-0 d-flex align-items-start gap-2" style={{ fontSize: "13px", lineHeight: "1.5" }}>
+                        <span
+                          className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0 mt-0.5"
+                          style={{ width: "24px", height: "24px", background: "#f0efff", color: "#3e56f0" }}
                         >
-                          <i className="bi bi-compass-fill" style={{ fontSize: "13px", lineHeight: 1 }}></i>
-                          <span>Get Directions</span>
-                        </a>
-                        {isRestaurantOption && restaurant && (
-                          <button
-                            type="button"
-                            className="btn btn-outline-secondary rounded-pill px-3 py-2 fw-semibold text-secondary d-inline-flex align-items-center justify-content-center text-nowrap"
-                            onClick={() => setShowVenueModal(true)}
-                            style={{ fontSize: "12.5px", gap: "7px", height: "36px", background: "#fff" }}
+                          <i className="bi bi-pin-map-fill" style={{ fontSize: "11px", lineHeight: 1 }}></i>
+                        </span>
+                        <span className="pt-0.5">{venueDisplay}</span>
+                      </p>
+                      {displayPhone && (
+                        <div>
+                          <a
+                            href={`tel:${displayPhone.replace(/[^0-9+]/g, "")}`}
+                            className="text-decoration-none text-secondary small d-inline-flex align-items-center gap-2"
+                            style={{ fontSize: "13px" }}
                           >
-                            <i className="bi bi-info-circle-fill text-primary" style={{ fontSize: "13px", lineHeight: 1 }}></i>
-                            <span>Venue Profile</span>
-                          </button>
-                        )}
-                        {event.isMyEvent &&
-                          (event.eventStatus === "completed" || event.status?.toLowerCase() === "completed") &&
-                          (event.selectedRestaurant || restaurant?._id) && (
-                            <Link
-                              href={`/merchant-details?id=${encodeURIComponent(event.selectedRestaurant || restaurant?._id || "")}`}
-                              className="btn rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center justify-content-center text-nowrap text-decoration-none"
-                              style={{
-                                fontSize: "12.5px",
-                                gap: "7px",
-                                height: "36px",
-                                background: "#fffbeb",
-                                color: "#b45309",
-                                border: "1px solid #f59e0b",
-                              }}
+                            <span
+                              className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                              style={{ width: "24px", height: "24px", background: "#eff6ff", color: "#3e56f0" }}
                             >
-                              <i className="fa-solid fa-star" style={{ fontSize: "12px", color: "#f59e0b", lineHeight: 1 }}></i>
-                              <span>{t("details.rateVendor", "Rate Vendor")}</span>
-                            </Link>
-                          )}
-                      </div>
+                              <i className="bi bi-telephone-fill" style={{ fontSize: "11px", lineHeight: 1 }}></i>
+                            </span>
+                            <span className="fw-semibold text-dark">{displayPhone}</span>
+                          </a>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -2246,6 +2201,52 @@ function EventDetailsContent() {
                       </div>
                     </div>
                   </div>
+                </div>
+
+                {/* Card Footer Actions */}
+                <div className="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2" style={{ borderColor: "#f1f5f9" }}>
+                  <div className="d-flex flex-wrap align-items-center gap-2">
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueDisplay)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-outline-primary rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center justify-content-center text-nowrap"
+                      style={{ fontSize: "12.5px", gap: "7px", height: "36px" }}
+                    >
+                      <i className="bi bi-compass-fill" style={{ fontSize: "13px", lineHeight: 1 }}></i>
+                      <span>Get Directions</span>
+                    </a>
+                    {isRestaurantOption && restaurant && (
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary rounded-pill px-3 py-2 fw-semibold text-secondary d-inline-flex align-items-center justify-content-center text-nowrap"
+                        onClick={() => setShowVenueModal(true)}
+                        style={{ fontSize: "12.5px", gap: "7px", height: "36px", background: "#fff" }}
+                      >
+                        <i className="bi bi-info-circle-fill text-primary" style={{ fontSize: "13px", lineHeight: 1 }}></i>
+                        <span>Venue Profile</span>
+                      </button>
+                    )}
+                  </div>
+                  {event.isMyEvent &&
+                    (event.eventStatus === "completed" || event.status?.toLowerCase() === "completed") &&
+                    (event.selectedRestaurant || restaurant?._id) && (
+                      <Link
+                        href={`/merchant-details?id=${encodeURIComponent(event.selectedRestaurant || restaurant?._id || "")}`}
+                        className="btn rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center justify-content-center text-nowrap text-decoration-none"
+                        style={{
+                          fontSize: "12.5px",
+                          gap: "7px",
+                          height: "36px",
+                          background: "#fffbeb",
+                          color: "#b45309",
+                          border: "1px solid #f59e0b",
+                        }}
+                      >
+                        <i className="fa-solid fa-star" style={{ fontSize: "12px", color: "#f59e0b", lineHeight: 1 }}></i>
+                        <span>{t("details.rateVendor", "Rate Vendor")}</span>
+                      </Link>
+                    )}
                 </div>
               </div>
 
