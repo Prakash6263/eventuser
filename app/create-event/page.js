@@ -70,7 +70,7 @@ function getCalendarDays(month, year = new Date().getFullYear()) {
 
 export default function CreateEventPage() {
   const router = useRouter();
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const currentDate = new Date();
   const [step, setStep] = useState("date");
   const [isEditingFromReview, setIsEditingFromReview] = useState(false);
@@ -1591,7 +1591,7 @@ export default function CreateEventPage() {
                           title="Back to previous step"
                         >
                           <i className="fa-solid fa-arrow-left"></i>
-                          <span>Back</span>
+                          <span>{t("common.back", "Back")}</span>
                         </button>
                       )}
                       <button className={styles.closeButton} onClick={openCancelDialog} aria-label="Cancel event setup">
@@ -1936,7 +1936,7 @@ export default function CreateEventPage() {
                       onClick={goBack} 
                       disabled={(step === "date" && !subview) || isSubmitting}
                     >
-                      <i className="fa-solid fa-arrow-left"></i> Back
+                      <i className="fa-solid fa-arrow-left"></i> {t("common.back", "Back")}
                     </button>
                     {!subview && step !== "review" && (
                       <div className="d-flex align-items-center gap-2">
@@ -1955,7 +1955,7 @@ export default function CreateEventPage() {
                           </button>
                         )}
                         <button className={styles.primaryButton} onClick={advance} disabled={!canContinue}>
-                          Continue <i className="fa-solid fa-arrow-right"></i>
+                          {t("create.continue", "Continue")} <i className="fa-solid fa-arrow-right"></i>
                         </button>
                       </div>
                     )}
@@ -1967,9 +1967,9 @@ export default function CreateEventPage() {
                           disabled={isSubmitting}
                         >
                           {isSubmitting ? (
-                            <><i className="fa-solid fa-spinner fa-spin me-2"></i>Saving...</>
+                            <><i className="fa-solid fa-spinner fa-spin me-2"></i>{t("common.loading", "Saving...")}</>
                           ) : (
-                            <><i className="fa-regular fa-floppy-disk"></i> Save draft</>
+                            <><i className="fa-regular fa-floppy-disk"></i> {t("create.saveDraft", "Save draft")}</>
                           )}
                         </button>
                         <button 
@@ -1978,9 +1978,9 @@ export default function CreateEventPage() {
                           disabled={isSubmitting}
                         >
                           {isSubmitting ? (
-                            <><i className="fa-solid fa-spinner fa-spin me-2"></i>Sending...</>
+                            <><i className="fa-solid fa-spinner fa-spin me-2"></i>{t("common.loading", "Sending...")}</>
                           ) : (
-                            <><i className="fa-regular fa-paper-plane"></i> Send invitations</>
+                            <><i className="fa-regular fa-paper-plane"></i> {t("create.publishEvent", "Send invitations")}</>
                           )}
                         </button>
                       </div>

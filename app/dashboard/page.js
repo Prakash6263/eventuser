@@ -15,9 +15,11 @@ import {
   getMyInvitationsApi,
 } from "../services/eventApi";
 import { getReservationDetailsApi } from "../services/reservationApi";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function UserDashboardPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [profile, setProfile] = useState(null);
   const [events, setEvents] = useState([]);
   const [reservationsCount, setReservationsCount] = useState(0);
@@ -153,7 +155,7 @@ export default function UserDashboardPage() {
             <div className="row justify-content-center">
               <div className="col-xl-8 col-lg-8 col-md-10">
                 <div className="hero-banner-content">
-                  <h2>Dashboard</h2>
+                  <h2>{t("dash.title", "Dashboard")}</h2>
                 </div>
               </div>
             </div>
@@ -197,12 +199,12 @@ export default function UserDashboardPage() {
                 <div className="user-profile-wrapper">
                   <div className="welcome-section flex-wrap gap-3">
                     <div>
-                      <h2>Welcome back, {firstName} 👋</h2>
-                      <p>Discover upcoming events and manage your reservations.</p>
+                      <h2>{t("dash.welcome", "Welcome back")}, {firstName} 👋</h2>
+                      <p>{t("home.heroSubtitle", "Discover upcoming events and manage your reservations.")}</p>
                     </div>
                     <Link href="/create-event" className="btn btn-primary">
                       <i className="fa fa-plus me-2"></i>
-                      Create Event
+                      {t("nav.createEvent", "Create Event")}
                     </Link>
                   </div>
 
@@ -214,7 +216,7 @@ export default function UserDashboardPage() {
                           <i className="fa fa-calendar"></i>
                         </div>
                         <h3>{String(totalEvents).padStart(2, "0")}</h3>
-                        <p>Total Events</p>
+                        <p>{t("dash.totalEvents", "Total Events")}</p>
                       </div>
                     </div>
 
@@ -224,7 +226,7 @@ export default function UserDashboardPage() {
                           <i className="fa fa-calendar-check"></i>
                         </div>
                         <h3>{String(upcomingEvents.length).padStart(2, "0")}</h3>
-                        <p>Upcoming Events</p>
+                        <p>{t("dash.upcomingEvents", "Upcoming Events")}</p>
                       </div>
                     </div>
 
@@ -234,7 +236,7 @@ export default function UserDashboardPage() {
                           <i className="fa fa-ticket"></i>
                         </div>
                         <h3>{String(reservationsCount).padStart(2, "0")}</h3>
-                        <p>Reservations</p>
+                        <p>{t("dash.reservations", "Reservations")}</p>
                       </div>
                     </div>
 
@@ -244,22 +246,22 @@ export default function UserDashboardPage() {
                           <i className="fa fa-check-circle"></i>
                         </div>
                         <h3>{String(completedEvents.length).padStart(2, "0")}</h3>
-                        <p>Completed Events</p>
+                        <p>{t("tab.Completed", "Completed Events")}</p>
                       </div>
                     </div>
                   </div>
 
                   {/* UPCOMING EVENTS */}
                   <div className="section-header">
-                    <h4>Upcoming Events</h4>
+                    <h4>{t("events.upcoming", "Upcoming Events")}</h4>
                     <Link href="/my-events" className="view-all">
-                      View All
+                      {t("dash.viewAll", "View All")}
                       <i className="bi bi-arrow-right ms-1"></i>
                     </Link>
                   </div>
 
                   {loading ? (
-                    <BrandLoader label="Loading dashboard events..." minHeight="260px" />
+                    <BrandLoader label={t("common.loading", "Loading dashboard events...")} minHeight="260px" />
                   ) : displayEvents.length === 0 ? (
                     <div className="empty-state d-block">
                       <i className="bi bi-calendar-x d-block"></i>

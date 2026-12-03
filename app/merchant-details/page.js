@@ -6,6 +6,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import BrandLoader from "../components/BrandLoader";
 import { apiRequest } from "../services/apiClient";
+import { useLanguage } from "../context/LanguageContext";
 import Swal from "sweetalert2";
 
 import { getMerchantsByServiceApi, rateMerchantApi } from "../services/eventApi";
@@ -19,6 +20,7 @@ const cleanText = (text, fallback = "") => {
 function MerchantDetailsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t } = useLanguage();
   const eventId = searchParams.get("eventId") || "";
   const additionalServiceId = searchParams.get("additionalServiceId") || "";
   const merchantId = searchParams.get("id") || searchParams.get("merchantId") || "";
@@ -1196,7 +1198,7 @@ function MerchantDetailsContent() {
                   <div className="cardx p-4 mb-4">
                     <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
                       <div className="d-flex align-items-center gap-2">
-                        <h4 className="fw-bold text-dark m-0">Menu &amp; Packages</h4>
+                        <h4 className="fw-bold text-dark m-0">{t("merchant.menuPackages", "Menu & Packages")}</h4>
                         <span
                           className="badge rounded-pill px-2.5 py-1 fw-semibold"
                           style={{ background: "#f0efff", color: "#3e56f0", fontSize: "12px" }}
@@ -1213,7 +1215,7 @@ function MerchantDetailsContent() {
                           type="text"
                           value={menuSearch}
                           onChange={(e) => setMenuSearch(e.target.value)}
-                          placeholder="Search dishes or packages..."
+                          placeholder={t("merchant.searchDishes", "Search dishes or packages...")}
                           className="form-control form-control-sm rounded-pill ps-4"
                           style={{ paddingLeft: "32px", borderColor: "#e2e8f0", fontSize: "13px", height: "36px" }}
                         />
@@ -1362,7 +1364,7 @@ function MerchantDetailsContent() {
                     <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
                       <h5 className="fw-bold text-dark m-0 d-flex align-items-center gap-2">
                         <i className="fa-solid fa-bag-shopping" style={{ color: "#3e56f0" }}></i>
-                        Your Order
+                        {t("merchant.yourOrder", "Your Order")}
                       </h5>
                       <span className="badge rounded-pill px-2.5 py-1 fw-semibold" style={{ background: "#f0efff", color: "#3e56f0", fontSize: "11px" }}>
                         {selectedProducts.reduce((sum, p) => sum + (quantities[p._id] || 0), 0)} Items
@@ -1382,7 +1384,7 @@ function MerchantDetailsContent() {
                       ))}
                     </div>
                     <div className="border-top pt-3 d-flex justify-content-between align-items-center mb-3">
-                      <span className="text-muted fw-medium" style={{ fontSize: "14px" }}>Subtotal</span>
+                      <span className="text-muted fw-medium" style={{ fontSize: "14px" }}>{t("merchant.subtotal", "Subtotal")}</span>
                       <span className="fw-bold" style={{ color: "#3e56f0", fontSize: "18px" }}>SAR {subtotal.toFixed(2)}</span>
                     </div>
                     <button
@@ -1391,7 +1393,7 @@ function MerchantDetailsContent() {
                       className="btn w-100 rounded-pill py-2.5 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2"
                       style={{ background: "linear-gradient(135deg,#3e56f0,#2563eb)", border: "none", color: "#fff", fontSize: "14.5px" }}
                     >
-                      Proceed to Checkout <i className="fa-solid fa-arrow-right"></i>
+                      {t("merchant.proceedCheckout", "Proceed to Checkout")} <i className="fa-solid fa-arrow-right"></i>
                     </button>
                   </div>
                 )}

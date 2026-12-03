@@ -908,7 +908,7 @@ export default function EventMediaModal({ activeGalleryEvent, onClose }) {
                       className="btn btn-light rounded-pill px-4 fw-semibold text-secondary"
                       style={{ fontSize: "13px" }}
                     >
-                      Cancel
+                      {typeof window !== "undefined" && document.documentElement.lang === "ar" ? "إلغاء" : "Cancel"}
                     </button>
                     <button
                       type="submit"

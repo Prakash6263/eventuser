@@ -545,4 +545,23 @@ textarea,
   box-shadow: 0 0 0 0.2rem rgba(62, 86, 240, 0.16) !important;
 }
 
+/* Safe RTL Support (Arabic Mode) */
+[dir="rtl"] body {
+  text-align: right;
+  overflow-wrap: break-word;
+}
+
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] .ltr-keep {
+  direction: ltr !important;
+  text-align: left !important;
+}
+
+[dir="rtl"] .fa-arrow-left,
+[dir="rtl"] .fa-arrow-right,
+[dir="rtl"] .fa-chevron-left,
+[dir="rtl"] .fa-chevron-right {
+  transform: scaleX(-1);
+}
+
 

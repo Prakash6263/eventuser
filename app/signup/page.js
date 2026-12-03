@@ -7,9 +7,11 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { authService } from "../services/authService";
 import CountryCodePicker from "../components/CountryCodePicker";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function SignupPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [mobile, setMobile] = useState("");
@@ -94,10 +96,10 @@ export default function SignupPage() {
 
                 {/* Heading */}
                 <h2 className="registration-title text-center mt-0 mb-1" style={{ fontSize: "24px", color: "#0c1b33" }}>
-                  Sign Up
+                  {t("auth.signUpBtn", "Sign Up")}
                 </h2>
                 <p className="text-center text-muted mb-4" style={{ fontSize: "14px" }}>
-                  Create your Eventuna account
+                  {t("auth.signUpTitle", "Create your Eventuna account")}
                 </p>
 
                 {/* Alerts */}
@@ -118,11 +120,11 @@ export default function SignupPage() {
                 <form onSubmit={handleSignup}>
                   {/* Full Name */}
                   <div className="form-group mb-3">
-                    <label className="form-label text-secondary small fw-medium mb-1">Full Name*</label>
+                    <label className="form-label text-secondary small fw-medium mb-1">{t("auth.fullName", "Full Name")}*</label>
                     <input
                       type="text"
                       className="form-control rounded-3 h_50"
-                      placeholder="Enter your full name"
+                      placeholder={t("auth.enterFullName", "Enter your full name")}
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       required
@@ -131,11 +133,11 @@ export default function SignupPage() {
 
                   {/* Email */}
                   <div className="form-group mb-3">
-                    <label className="form-label text-secondary small fw-medium mb-1">Email Address*</label>
+                    <label className="form-label text-secondary small fw-medium mb-1">{t("auth.email", "Email Address")}*</label>
                     <input
                       type="email"
                       className="form-control rounded-3 h_50"
-                      placeholder="Enter your email"
+                      placeholder={t("auth.email", "Enter your email")}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
@@ -144,7 +146,7 @@ export default function SignupPage() {
 
                   {/* Mobile Number with Country Code */}
                   <div className="form-group mb-3">
-                    <label className="form-label text-secondary small fw-medium mb-1">Mobile Number*</label>
+                    <label className="form-label text-secondary small fw-medium mb-1">{t("auth.mobileNumber", "Mobile Number")}*</label>
                     <div
                       dir="ltr"
                       className="d-flex align-items-center bg-white rounded-3"
@@ -165,7 +167,7 @@ export default function SignupPage() {
                         type="tel"
                         inputMode="numeric"
                         className="border-0 bg-transparent flex-grow-1 h-100"
-                        placeholder="Enter mobile number"
+                        placeholder={t("auth.mobileNumber", "Enter mobile number")}
                         value={mobile}
                         onChange={(e) => setMobile(e.target.value.replace(/[^0-9]/g, ""))}
                         style={{ outline: "none", fontSize: "14px", color: "#171925", minWidth: 0 }}
@@ -176,12 +178,12 @@ export default function SignupPage() {
 
                   {/* Password */}
                   <div className="form-group mb-3">
-                    <label className="form-label text-secondary small fw-medium mb-1">Password*</label>
+                    <label className="form-label text-secondary small fw-medium mb-1">{t("auth.password", "Password")}*</label>
                     <div className="position-relative">
                       <input
                         type={showPassword ? "text" : "password"}
                         className="form-control rounded-3 h_50 pe-5"
-                        placeholder="Enter password"
+                        placeholder={t("auth.enterPassword", "Enter password")}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
@@ -198,12 +200,12 @@ export default function SignupPage() {
 
                   {/* Confirm Password */}
                   <div className="form-group mb-4">
-                    <label className="form-label text-secondary small fw-medium mb-1">Confirm Password*</label>
+                    <label className="form-label text-secondary small fw-medium mb-1">{t("auth.confirmPassword", "Confirm Password")}*</label>
                     <div className="position-relative">
                       <input
                         type={showConfirmPassword ? "text" : "password"}
                         className="form-control rounded-3 h_50 pe-5"
-                        placeholder="Re-enter password"
+                        placeholder={t("auth.confirmPassword", "Re-enter password")}
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         required
@@ -232,19 +234,19 @@ export default function SignupPage() {
                   >
                     {loading ? (
                       <span>
-                        <i className="fa-solid fa-spinner fa-spin me-2"></i>Creating Account...
+                        <i className="fa-solid fa-spinner fa-spin me-2"></i>{t("auth.creatingAccount", "Creating Account...")}
                       </span>
                     ) : (
-                      "Sign Up"
+                      t("auth.signUpBtn", "Sign Up")
                     )}
                   </button>
                 </form>
 
                 {/* Footer link */}
                 <div className="text-center mt-4 pt-2 border-top">
-                  <span className="text-muted small">Already have an account? </span>
+                  <span className="text-muted small">{t("auth.haveAccount", "Already have an account?")} </span>
                   <Link href="/login" className="signup-link text-decoration-none fw-semibold">
-                    Sign In
+                    {t("auth.signInBtn", "Sign In")}
                   </Link>
                 </div>
               </div>

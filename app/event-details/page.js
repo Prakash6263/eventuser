@@ -10,6 +10,7 @@ import { getMerchantsByServiceApi, updateEventApi, updateEventStatusApi, cancelE
 import { makeReservationApi, getReservationDetailsByIdApi } from "../services/reservationApi";
 import { getEventGroupChatApi } from "../services/chatApi";
 import { apiRequest } from "../services/apiClient";
+import { useLanguage } from "../context/LanguageContext";
 import Swal from "sweetalert2";
 
 const resolveEventCoverImage = (data) => {
@@ -122,6 +123,7 @@ const mapEventData = (data, loggedInUser) => {
 function EventDetailsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t } = useLanguage();
   const eventId = searchParams.get("id") || searchParams.get("eventId") || "";
 
   const [event, setEvent] = useState(null);
@@ -1433,7 +1435,7 @@ function EventDetailsContent() {
                       <div className="d-flex align-items-center gap-2">
                         <i className="fa-solid fa-award text-warning fs-3"></i>
                         <div>
-                          <h6 className="fw-bold mb-0 text-dark">Event Completed</h6>
+                          <h6 className="fw-bold mb-0 text-dark">{t("details.eventCompleted", "Event Completed")}</h6>
                           <small className="text-muted">How was your event experience? Rate and share your review.</small>
                         </div>
                       </div>
@@ -1444,7 +1446,7 @@ function EventDetailsContent() {
                           disabled={hasRated}
                           className="btn btn-sm btn-warning rounded-pill px-4 py-2 fw-bold text-dark shadow-xs"
                         >
-                          <i className="fa-solid fa-star me-1 text-dark"></i> {hasRated ? "Rating Submitted" : "Rate Event"}
+                          <i className="fa-solid fa-star me-1 text-dark"></i> {hasRated ? t("details.ratingSubmitted", "Rating Submitted") : t("notif.rateEvent", "Rate Event")}
                         </button>
                         {event.isMyEvent && (event.selectedRestaurant || serviceBookings.length > 0) && (
                           <Link
@@ -1457,7 +1459,7 @@ function EventDetailsContent() {
                             className="btn btn-sm btn-outline-dark rounded-pill px-4 py-2 fw-bold shadow-xs text-decoration-none"
                             style={{ background: "#ffffff" }}
                           >
-                            <i className="fa-solid fa-store me-1 text-primary"></i> Rate Vendor
+                            <i className="fa-solid fa-store me-1 text-primary"></i> {t("details.rateVendor", "Rate Vendor")}
                           </Link>
                         )}
                       </div>
@@ -1469,7 +1471,7 @@ function EventDetailsContent() {
                   </h1>
 
                   <div className="border-top pt-4">
-                    <h5 className="fw-bold text-dark mb-3">Invitation Description</h5>
+                    <h5 className="fw-bold text-dark mb-3">{t("details.invitationDesc", "Invitation Description")}</h5>
                     <p className="text-muted" style={{ fontSize: "16px", lineHeight: "1.7" }}>
                       {event.invitationMessage || "No description provided."}
                     </p>
@@ -1601,7 +1603,7 @@ function EventDetailsContent() {
                   </div>
                   <div>
                     <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px", lineHeight: 1.2 }}>
-                      Guest List <span className="text-muted small fw-normal">({invitedCount} invited)</span>
+                      {t("details.guestList", "Guest List")} <span className="text-muted small fw-normal">({invitedCount} {t("details.invited", "invited")})</span>
                     </h5>
                     <span className="text-muted small" style={{ fontSize: "12px" }}>
                       Confirmed attendees and invitation statuses
@@ -1781,7 +1783,7 @@ function EventDetailsContent() {
                   <div className="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
                     <h5 className="fw-bold text-dark m-0 d-flex align-items-center gap-2">
                       <i className="fa-solid fa-bell-concierge text-primary"></i>
-                      Additional Services Requested
+                      {t("details.additionalServices", "Additional Services Requested")}
                     </h5>
                     <span className="badge rounded-pill bg-light text-secondary px-2.5 py-1 small fw-semibold" style={{ fontSize: "11px" }}>
                       {mergedServices.length} {mergedServices.length === 1 ? 'Service' : 'Services'}

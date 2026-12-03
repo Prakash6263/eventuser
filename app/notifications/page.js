@@ -12,9 +12,11 @@ import BrandLoader from "../components/BrandLoader";
 import { authService } from "../services/authService";
 import { getUserNotificationsApi } from "../services/notificationApi";
 import { rateEventApi, getEventRatingsApi, getMyJoinedEventsApi } from "../services/eventApi";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function NotificationsPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("new"); // "new", "task", "completed"
