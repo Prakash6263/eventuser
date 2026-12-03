@@ -9,7 +9,7 @@ import SafeImage from "../components/SafeImage";
 import UserSidebarMenu from "../components/UserSidebarMenu";
 import BrandLoader from "../components/BrandLoader";
 import { getMerchantChatApi, sendMerchantChatMessageApi } from "../services/chatApi";
-import { getMerchantsByServiceApi } from "../services/eventApi";
+import { getMerchantsByServiceApi, getMyCreatedEventsApi } from "../services/eventApi";
 import { apiRequest } from "../services/apiClient";
 import { authService } from "../services/authService";
 
@@ -36,6 +36,7 @@ function MerchantChatContent() {
   const chatBodyRef = useRef(null);
   const chatIdRef = useRef(null);
   const resolvedMerchantIdRef = useRef(merchantId);
+  const resolvedEventIdRef = useRef(eventId || "");
   const inputRef = useRef(null);
 
   const getInitials = (name) => (name ? name.trim().charAt(0).toUpperCase() : "?");
@@ -67,7 +68,33 @@ function MerchantChatContent() {
       return;
     }
     try {
-      const activeEventId = eventId || "general";
+      let activeEventId = eventId || resolvedEventIdRef.current || "";
+      if (!activeEventId && typeof window !== "undefined") {
+        const storedId = localStorage.getItem("eventuna-latest-event-id") || "";
+        if (/^[a-f\d]{24}$/i.test(storedId)) {
+          activeEventId = storedId;
+        }
+      }
+      if (!activeEventId) {
+        try {
+          const myEventsRes = await getMyCreatedEventsApi();
+          const list = Array.isArray(myEventsRes?.data)
+            ? myEventsRes.data
+            : Array.isArray(myEventsRes?.events)
+              ? myEventsRes.events
+              : [];
+          const firstValid = list.find((ev) => /^[a-f\d]{24}$/i.test(String(ev?._id || ev?.id || ev?.eventId || "")));
+          if (firstValid) {
+            activeEventId = String(firstValid._id || firstValid.id || firstValid.eventId);
+          }
+        } catch {}
+      }
+      if (!activeEventId) {
+        setError("Please create an event first to start a chat with this merchant.");
+        setLoading(false);
+        return;
+      }
+      resolvedEventIdRef.current = activeEventId;
       let res = await getMerchantChatApi(activeEventId, targetMerchantId);
 
       // If server returns "Merchant not found.", resolve by Service ID
