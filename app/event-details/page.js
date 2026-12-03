@@ -1974,7 +1974,7 @@ function EventDetailsContent() {
               })()}
 
               {/* Browse / Add Additional Services for Organizer */}
-              {event.isMyEvent && (() => {
+              {event.isMyEvent && !["completed", "cancelled"].includes((event.eventStatus || event.status || "").toLowerCase()) && (() => {
                 const existingIds = new Set([
                   ...(event.additionalServices || []).map((s) =>
                     String(s.serviceId?._id || (typeof s.serviceId === "string" ? s.serviceId : ""))
