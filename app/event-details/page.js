@@ -1439,30 +1439,14 @@ function EventDetailsContent() {
                           <small className="text-muted">How was your event experience? Rate and share your review.</small>
                         </div>
                       </div>
-                      <div className="d-flex flex-wrap align-items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setShowRatingModal(true)}
-                          disabled={hasRated}
-                          className="btn btn-sm btn-warning rounded-pill px-4 py-2 fw-bold text-dark shadow-xs"
-                        >
-                          <i className="fa-solid fa-star me-1 text-dark"></i> {hasRated ? t("details.ratingSubmitted", "Rating Submitted") : t("notif.rateEvent", "Rate Event")}
-                        </button>
-                        {event.isMyEvent && (event.selectedRestaurant || serviceBookings.length > 0) && (
-                          <Link
-                            href={`/merchant-details?id=${encodeURIComponent(
-                              event.selectedRestaurant ||
-                                serviceBookings[0]?.merchantId?._id ||
-                                serviceBookings[0]?.merchantId ||
-                                ""
-                            )}`}
-                            className="btn btn-sm btn-outline-dark rounded-pill px-4 py-2 fw-bold shadow-xs text-decoration-none"
-                            style={{ background: "#ffffff" }}
-                          >
-                            <i className="fa-solid fa-store me-1 text-primary"></i> {t("details.rateVendor", "Rate Vendor")}
-                          </Link>
-                        )}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowRatingModal(true)}
+                        disabled={hasRated}
+                        className="btn btn-sm btn-warning rounded-pill px-4 py-2 fw-bold text-dark shadow-xs"
+                      >
+                        <i className="fa-solid fa-star me-1 text-dark"></i> {hasRated ? t("details.ratingSubmitted", "Rating Submitted") : t("notif.rateEvent", "Rate Event")}
+                      </button>
                     </div>
                   )}
 
@@ -1942,6 +1926,26 @@ function EventDetailsContent() {
                                 <i className="fa-solid fa-file-invoice me-1"></i>Invoice
                               </button>
                             )}
+
+                            {event.isMyEvent &&
+                              (event.eventStatus === "completed" || event.status?.toLowerCase() === "completed") &&
+                              matchedBooking && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    const mId = matchedBooking.merchantId?._id || matchedBooking.merchantId || "";
+                                    if (mId) {
+                                      router.push(`/merchant-details?id=${encodeURIComponent(mId)}`);
+                                    }
+                                  }}
+                                  className="btn btn-sm btn-warning rounded-pill px-2.5 py-1 fw-semibold text-dark"
+                                  style={{ fontSize: "10.5px" }}
+                                >
+                                  <i className="fa-solid fa-star me-1"></i>{t("details.rateVendor", "Rate Vendor")}
+                                </button>
+                              )}
                           </div>
                         </div>
                       );
@@ -2185,6 +2189,18 @@ function EventDetailsContent() {
                             <span>Venue Profile</span>
                           </button>
                         )}
+                        {event.isMyEvent &&
+                          (event.eventStatus === "completed" || event.status?.toLowerCase() === "completed") &&
+                          (event.selectedRestaurant || restaurant?._id) && (
+                            <Link
+                              href={`/merchant-details?id=${encodeURIComponent(event.selectedRestaurant || restaurant?._id || "")}`}
+                              className="btn btn-warning rounded-pill px-3.5 py-2 fw-semibold text-dark shadow-xs d-inline-flex align-items-center justify-content-center flex-grow-1 flex-sm-grow-0 text-nowrap text-decoration-none"
+                              style={{ fontSize: "12.5px", gap: "8px", height: "38px" }}
+                            >
+                              <i className="fa-solid fa-star text-dark" style={{ fontSize: "12px" }}></i>
+                              <span>{t("details.rateVendor", "Rate Vendor")}</span>
+                            </Link>
+                          )}
                       </div>
                     </div>
                   </div>
