@@ -941,9 +941,9 @@ export default function MyReservationsPage() {
                   </div>
 
                   {/* Counters Section */}
-                  <div className="row g-3 mb-3">
-                    <div className="col-md-4">
-                      <div className="reserve-card">
+                  <div className="row g-2 g-md-3 mb-3">
+                    <div className="col-4">
+                      <div className="reserve-card h-100">
                         <div className="reserve-icon">
                           <i className="bi bi-calendar-check"></i>
                         </div>
@@ -954,8 +954,8 @@ export default function MyReservationsPage() {
                       </div>
                     </div>
 
-                    <div className="col-md-4">
-                      <div className="reserve-card">
+                    <div className="col-4">
+                      <div className="reserve-card h-100">
                         <div className="reserve-icon">
                           <i className="bi bi-check-circle"></i>
                         </div>
@@ -966,8 +966,8 @@ export default function MyReservationsPage() {
                       </div>
                     </div>
 
-                    <div className="col-md-4">
-                      <div className="reserve-card">
+                    <div className="col-4">
+                      <div className="reserve-card h-100">
                         <div className="reserve-icon">
                           <i className="bi bi-x-circle"></i>
                         </div>
@@ -1073,9 +1073,9 @@ export default function MyReservationsPage() {
                                     </span>
                                   </span>
 
-                                  <div className="reservation-actions d-flex align-items-center gap-2 position-relative">
+                                  <div className="reservation-actions d-flex align-items-center gap-2 position-relative w-100 w-lg-auto">
                                     <button
-                                      className="btn-view"
+                                      className="btn-view flex-grow-1 flex-lg-grow-0"
                                       onClick={() => handleViewDetails(res)}
                                     >
                                       View Details
