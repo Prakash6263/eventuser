@@ -595,4 +595,11 @@ textarea,
 [dir="rtl"] .text-start { text-align: right !important; }
 [dir="rtl"] .text-end { text-align: left !important; }
 
+/* Reserve bottom space for fixed mobile bottom nav */
+@media (max-width: 991.98px) {
+  body {
+    padding-bottom: 72px;
+  }
+}
+
 
