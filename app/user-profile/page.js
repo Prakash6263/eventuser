@@ -536,52 +536,6 @@ export default function UserProfilePage() {
                     </div>
                   )}
 
-                  {/* Mobile Quick Navigation & Account Management (< 992px) */}
-                  <div className="d-lg-none mt-4 pt-3 border-top">
-                    <h6 className="fw-bold mb-3 text-secondary" style={{ fontSize: "12px", letterSpacing: "0.5px", textTransform: "uppercase" }}>
-                      Account Shortcuts
-                    </h6>
-                    <div className="row g-2 mb-3">
-                      <div className="col-4">
-                        <Link href="/my-events" className="d-flex flex-column align-items-center justify-content-center p-2.5 bg-light rounded-2 text-decoration-none text-dark h-100 text-center">
-                          <i className="fa-solid fa-layer-group text-primary mb-1" style={{ fontSize: "18px" }}></i>
-                          <span style={{ fontSize: "11.5px", fontWeight: "600" }}>My Events</span>
-                        </Link>
-                      </div>
-                      <div className="col-4">
-                        <Link href="/my-reservations" className="d-flex flex-column align-items-center justify-content-center p-2.5 bg-light rounded-2 text-decoration-none text-dark h-100 text-center">
-                          <i className="fa-solid fa-calendar text-primary mb-1" style={{ fontSize: "18px" }}></i>
-                          <span style={{ fontSize: "11.5px", fontWeight: "600" }}>Reservations</span>
-                        </Link>
-                      </div>
-                      <div className="col-4">
-                        <Link href="/notifications" className="d-flex flex-column align-items-center justify-content-center p-2.5 bg-light rounded-2 text-decoration-none text-dark h-100 text-center">
-                          <i className="fa-solid fa-bell text-primary mb-1" style={{ fontSize: "18px" }}></i>
-                          <span style={{ fontSize: "11.5px", fontWeight: "600" }}>Notifications</span>
-                        </Link>
-                      </div>
-                    </div>
-                    <div className="d-flex gap-2">
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="btn btn-light border flex-fill py-2 fw-semibold text-muted d-flex align-items-center justify-content-center gap-1.5"
-                        style={{ fontSize: "13px", borderRadius: "8px" }}
-                      >
-                        <i className="fa-solid fa-arrow-right-from-bracket"></i>
-                        <span>Logout</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setShowDeleteModal(true)}
-                        className="btn btn-outline-danger flex-fill py-2 fw-semibold d-flex align-items-center justify-content-center gap-1.5"
-                        style={{ fontSize: "13px", borderRadius: "8px" }}
-                      >
-                        <i className="fa-solid fa-trash"></i>
-                        <span>Delete Account</span>
-                      </button>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
