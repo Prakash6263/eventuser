@@ -2416,8 +2416,8 @@ function RestaurantList({
                       {locationStr}
                       {distanceStr && (
                         <span
-                          className="badge bg-light text-primary border border-primary-subtle ms-2 px-2 py-1"
-                          style={{ fontSize: "10.5px", fontWeight: "600", borderRadius: "6px" }}
+                          className="badge bg-light text-primary border border-primary-subtle ms-1 px-2 py-1"
+                          style={{ fontSize: "10.5px", fontWeight: "600", borderRadius: "6px", whiteSpace: "nowrap", display: "inline-block" }}
                         >
                           {distanceStr}
                         </span>

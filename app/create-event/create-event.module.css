@@ -35,3 +35,59 @@
     padding: 14px 16px 22px 16px !important;
   }
 }
+
+@media (max-width: 767.98px) {
+  .restaurantList article {
+    display: grid !important;
+    grid-template-columns: 64px minmax(0, 1fr) auto !important;
+    grid-template-rows: auto auto !important;
+    gap: 10px !important;
+    padding: 12px !important;
+    align-items: start !important;
+  }
+  .restaurantList article img {
+    width: 64px !important;
+    height: 64px !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+  .restaurantMeta {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+  }
+  .restaurantMeta strong {
+    display: block;
+    font-size: 14px !important;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+  .restaurantMeta > span {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    margin-top: 4px !important;
+  }
+  .selectVenue {
+    position: static !important;
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    justify-self: end !important;
+    margin: 0 !important;
+  }
+  .restaurantActions {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    display: flex !important;
+    width: 100% !important;
+    gap: 8px !important;
+    padding-top: 8px !important;
+    border-top: 1px solid #f1f5f9;
+  }
+  .restaurantActions button {
+    flex: 1 !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+  }
+}
