@@ -90,4 +90,23 @@
     justify-content: center !important;
     white-space: nowrap !important;
   }
+  .formActions {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  .reviewActions {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+  .formActions button {
+    width: 100% !important;
+    min-height: 44px !important;
+    height: auto !important;
+    padding: 10px 16px !important;
+    justify-content: center !important;
+  }
 }
