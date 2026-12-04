@@ -1585,7 +1585,7 @@ export default function CreateEventPage() {
                       {(step !== "date" || subview) && (
                         <button
                           type="button"
-                          className="btn btn-outline-secondary btn-sm rounded-pill px-3 py-2 fw-semibold d-flex align-items-center gap-2"
+                          className="btn btn-outline-secondary btn-sm rounded-pill px-3 py-2 fw-semibold d-none d-lg-flex align-items-center gap-2"
                           onClick={goBack}
                           style={{ fontSize: "14px", height: "38px" }}
                           title="Back to previous step"
