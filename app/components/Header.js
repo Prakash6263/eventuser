@@ -44,7 +44,10 @@ export default function Header() {
   return (
     <header className="header">
       <div className="header-inner">
-        <nav className="navbar navbar-expand-lg bg-barren barren-head navbar fixed-top justify-content-sm-start pt-0 pb-0">
+        <nav
+          className="navbar navbar-expand-lg bg-barren barren-head navbar fixed-top justify-content-sm-start pt-0 pb-0"
+          style={offcanvasOpen ? { zIndex: 1060 } : undefined}
+        >
           <div className="container">
             <button
               className="navbar-toggler border-0 shadow-none p-1 text-dark"
@@ -72,7 +75,11 @@ export default function Header() {
               tabIndex="-1"
               id="offcanvasNavbar"
               aria-labelledby="offcanvasNavbarLabel"
-              style={{ visibility: offcanvasOpen ? "visible" : "hidden" }}
+              style={{
+                visibility: offcanvasOpen ? "visible" : "hidden",
+                zIndex: 1065,
+                maxHeight: "100dvh",
+              }}
             >
               <div className="offcanvas-header">
                 <div className="offcanvas-logo" id="offcanvasNavbarLabel">
@@ -177,7 +184,7 @@ export default function Header() {
                   </li>
                 </ul>
               </div>
-              <div className="offcanvas-footer">
+              <div className="offcanvas-footer pb-4">
                 <div className="offcanvas-social">
                   <h5>Follow Us</h5>
                   <ul className="social-links">
@@ -215,7 +222,7 @@ export default function Header() {
               <div
                 className="offcanvas-backdrop fade show"
                 onClick={toggleOffcanvas}
-                style={{ zIndex: 1040 }}
+                style={{ zIndex: 1055 }}
               ></div>
             )}
 

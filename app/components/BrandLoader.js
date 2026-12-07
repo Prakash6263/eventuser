@@ -38,3 +38,4 @@ export default function BrandLoader({ size = 60, label = "", minHeight = "260px"
 
   return loader;
 }
+

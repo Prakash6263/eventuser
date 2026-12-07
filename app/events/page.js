@@ -8,14 +8,14 @@ import Footer from "../components/Footer";
 import SafeImage from "../components/SafeImage";
 import { getEventGroupChatApi } from "../services/chatApi";
 import { getEventMediaApi } from "../services/eventApi";
-import { handleAuthFailure, isAuthFailureResponse, getUser } from "../services/apiClient";
+import { handleAuthFailure, isAuthFailureResponse, getUser, withLangQuery } from "../services/apiClient";
 import { useLanguage } from "../context/LanguageContext";
 import EventMediaModal from "../components/EventMediaModal";
 import BrandLoader from "../components/BrandLoader";
 
 export default function EventsPage() {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   // Dynamic state
   const [events, setEvents] = useState([]);
@@ -162,7 +162,7 @@ export default function EventsPage() {
 
     try {
       setCalendarLoading(true);
-      const response = await fetch("https://eventuna.com/api/event/my-event-dates", {
+      const response = await fetch(withLangQuery("https://eventuna.com/api/event/my-event-dates", "GET"), {
         headers: {
           Authorization: `Bearer ${activeToken}`,
         },
@@ -232,7 +232,7 @@ export default function EventsPage() {
       }
 
       const queryString = queryParams.toString() ? `?${queryParams.toString()}` : "";
-      const res = await fetch(`https://eventuna.com/api/event/events${queryString}`, {
+      const res = await fetch(withLangQuery(`https://eventuna.com/api/event/events${queryString}`, "GET"), {
         headers: {
           "Authorization": `Bearer ${activeToken}`
         }
@@ -359,7 +359,7 @@ export default function EventsPage() {
     // Default: fetch all events (both created and invited)
     fetchFilteredEvents("", "", "");
     fetchMyEventDates(token);
-  }, [token, fetchMyEventDates]);
+  }, [token, fetchMyEventDates, lang]);
 
   const handleApplyFilters = () => {
     fetchFilteredEvents(filterMyEvent, filterDate, filterStatus);
@@ -720,13 +720,13 @@ export default function EventsPage() {
                 {/* Events Grid - Right Column */}
                 <div className="col-lg-9 col-md-8">
                   <div className="bg-white border rounded-3 shadow-sm p-3 mb-4 mx-auto" style={{ width: "100%", maxWidth: "860px" }}>
-                    <div className="d-flex justify-content-between align-items-center mb-2 px-1">
-                      <div className="d-flex align-items-center gap-2">
+                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 px-1">
+                      <div className="d-flex flex-wrap align-items-center gap-2">
                         <i className="bi bi-calendar-week text-primary"></i>
-                        <h6 className="fw-bold text-dark m-0">Upcoming Dates</h6>
+                        <h6 className="fw-bold text-dark m-0 text-nowrap">Upcoming Dates</h6>
                         {eventDates.length > 0 && (
-                          <span className="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 fw-semibold" style={{ fontSize: "11px" }}>
-                            {eventDates.length} Events Scheduled
+                          <span className="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 fw-semibold text-nowrap" style={{ fontSize: "11px" }}>
+                            {eventDates.length} {eventDates.length === 1 ? "Event" : "Events"} Scheduled
                           </span>
                         )}
                       </div>
@@ -734,15 +734,17 @@ export default function EventsPage() {
                         {calendarSelectedDate && (
                           <button
                             type="button"
-                            className="btn btn-outline-secondary btn-sm rounded-pill py-0.5 px-2.5"
-                            style={{ fontSize: "11px" }}
+                            className="btn btn-outline-secondary btn-sm rounded-pill text-nowrap"
+                            style={{ fontSize: "11px", lineHeight: 1.2, padding: "4px 10px" }}
                             onClick={() => {
                               setCalendarSelectedDate("");
                               setFilterDate("");
                               fetchFilteredEvents(filterMyEvent, "", filterStatus);
                             }}
                           >
-                            <i className="bi bi-x-circle me-1"></i>Clear Filter ({calendarSelectedDate})
+                            <i className="bi bi-x-circle me-1"></i>
+                            <span className="d-sm-none">Clear</span>
+                            <span className="d-none d-sm-inline">Clear Filter ({calendarSelectedDate})</span>
                           </button>
                         )}
                         {calendarLoading && <span className="small text-muted">Loading...</span>}
