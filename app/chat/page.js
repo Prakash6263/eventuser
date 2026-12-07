@@ -11,9 +11,12 @@ import BrandLoader from "../components/BrandLoader";
 import { authService } from "../services/authService";
 import { getEventGroupChatApi, getChatMessagesApi, sendChatMessageApi } from "../services/chatApi";
 import { apiRequest } from "../services/apiClient";
+import { useLanguage } from "../context/LanguageContext";
 
 function ChatContent() {
   const router = useRouter();
+  const { t, lang } = useLanguage();
+  const isArabic = lang === "ar";
   const searchParams = useSearchParams();
 
   const chatIdParam = searchParams.get("chatId") || "";
@@ -303,7 +306,7 @@ function ChatContent() {
                     </div>
                     <h5 className="fw-bold mb-1">{profile?.fullName || "User Profile"}</h5>
                     <span className="badge bg-success-subtle text-success rounded-pill px-2 py-1 small fw-semibold">
-                      <i className="bi bi-check-circle-fill me-1"></i> Verified User
+                      <i className="bi bi-check-circle-fill me-1"></i> {t("notif.verifiedUser")}
                     </span>
                   </div>
 
@@ -361,7 +364,7 @@ function ChatContent() {
                             <div className="d-flex align-items-center flex-nowrap text-nowrap" style={{ gap: "6px", marginTop: "2px" }}>
                               <span className="d-none d-sm-inline-flex align-items-center text-success fw-semibold" style={{ fontSize: "11.5px", gap: "4px" }}>
                                 <span className="bg-success rounded-circle d-inline-block" style={{ width: "6px", height: "6px" }}></span>
-                                Live Channel
+                                {t("details.liveChannel")}
                               </span>
                               <span className="text-muted d-none d-sm-inline" style={{ fontSize: "11px" }}>•</span>
                               <button
@@ -370,7 +373,7 @@ function ChatContent() {
                                 className="btn btn-link p-0 border-0 text-muted text-decoration-none d-inline-flex align-items-center fw-medium hover-text-primary"
                                 style={{ fontSize: "11.5px", gap: "3px" }}
                               >
-                                <span>{members.length} {members.length === 1 ? "participant" : "participants"}</span>
+                                <span>{members.length} {members.length === 1 ? t("details.participant") : t("details.participants")}</span>
                                 <i className="bi bi-chevron-right" style={{ fontSize: "10px" }}></i>
                               </button>
                             </div>
@@ -413,7 +416,7 @@ function ChatContent() {
                                 </div>
                               ))}
                             </div>
-                            <span className="fw-semibold text-dark d-none d-sm-inline">Members</span>
+                            <span className="fw-semibold text-dark d-none d-sm-inline">{isArabic ? "الأعضاء" : "Members"}</span>
                             <span
                               className="badge bg-white text-dark border px-2 py-1 rounded-pill shadow-xs"
                               style={{ fontSize: "10px", fontWeight: "600", color: "#334155" }}
@@ -436,7 +439,7 @@ function ChatContent() {
                               }}
                             >
                               <i className="bi bi-calendar-event text-primary" style={{ fontSize: "13px" }}></i>
-                              <span className="text-dark">Event Details</span>
+                              <span className="text-dark">{t("details.eventDetails")}</span>
                             </Link>
                           )}
 
@@ -617,7 +620,7 @@ function ChatContent() {
                             ref={inputRef}
                             type="text"
                             className="form-control rounded-pill px-3 py-2 border bg-light text-dark shadow-none"
-                            placeholder="Type your message to the group..."
+                            placeholder={isArabic ? "اكتب رسالتك للمجموعة..." : "Type your message to the group..."}
                             value={newMsg}
                             onChange={(e) => setNewMsg(e.target.value)}
                             style={{ fontSize: "14px" }}
@@ -696,7 +699,7 @@ function ChatContent() {
                 <div className="overflow-hidden">
                   <h5 className="fw-bold mb-0 text-truncate text-white">{eventName}</h5>
                   <small className="text-white-50">
-                    Group Members • {members.length} {members.length === 1 ? "participant" : "participants"}
+                    {t("events.groupMembers")} • {members.length} {members.length === 1 ? t("details.participant") : t("details.participants")}
                   </small>
                 </div>
               </div>
@@ -715,7 +718,7 @@ function ChatContent() {
                   letterSpacing: "0.5px",
                 }}
               >
-                Members List ({members.length})
+                {t("events.membersList")} ({members.length})
               </h6>
               <div className="d-flex flex-column gap-2.5">
                 {members.length > 0 ? (
@@ -820,7 +823,7 @@ function ChatContent() {
                 ) : (
                   <div className="text-center py-5 bg-white rounded-3 border">
                     <i className="bi bi-people fs-1 text-muted mb-2 d-block"></i>
-                    <p className="text-muted small mb-0">No active members found in this group.</p>
+                    <p className="text-muted small mb-0">{t("events.noMembers")}</p>
                   </div>
                 )}
               </div>

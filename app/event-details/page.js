@@ -95,7 +95,7 @@ const mapEventData = (data, loggedInUser) => {
     maxGuests: data.bringaLongNumber || "0",
     rsvp: data.rvsp || "No",
     rsvpBy: data.eventDate || "",
-    selectedNotes: (data.noteId || []).map((n) => n.notes || n),
+    selectedNotes: (data.noteId || []).map((n) => (typeof n === "object" && n !== null ? { en: n.notes || "", ar: n.notes_ar || "" } : { en: String(n || ""), ar: "" })),
     registryUrl: typeof data.registryUrl === "object" && data.registryUrl !== null
       ? (data.registryUrl.registryUrl || data.registryUrl.registryUrtl || data.registryUrl.registryName || "")
       : (data.registryUrl || ""),
@@ -123,7 +123,8 @@ const mapEventData = (data, loggedInUser) => {
 function EventDetailsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isArabic = lang === "ar";
   const eventId = searchParams.get("id") || searchParams.get("eventId") || "";
 
   const [event, setEvent] = useState(null);
@@ -1476,10 +1477,10 @@ function EventDetailsContent() {
                       </div>
                       <div>
                         <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px", lineHeight: 1.2 }}>
-                          Event Reviews & Ratings
+                          {t("details.reviewsTitle")}
                         </h5>
                         <span className="text-muted small" style={{ fontSize: "12px" }}>
-                          Feedback shared by attendees & host
+                          {t("details.reviewsSub")}
                         </span>
                       </div>
                     </div>
@@ -1569,7 +1570,7 @@ function EventDetailsContent() {
                   ) : (
                     <div className="text-center py-4">
                       <i className="fa-regular fa-comment-dots text-muted mb-2" style={{ fontSize: "24px" }}></i>
-                      <p className="text-muted small m-0">No reviews yet. Be the first to rate this event!</p>
+                      <p className="text-muted small m-0">{t("details.noReviews")}</p>
                     </div>
                   )}
                 </div>
@@ -1590,7 +1591,7 @@ function EventDetailsContent() {
                       {t("details.guestList", "Guest List")} <span className="text-muted small fw-normal">({invitedCount} {t("details.invited", "invited")})</span>
                     </h5>
                     <span className="text-muted small" style={{ fontSize: "12px" }}>
-                      Confirmed attendees and invitation statuses
+                      {t("details.guestsSub")}
                     </span>
                   </div>
                 </div>
@@ -1660,7 +1661,7 @@ function EventDetailsContent() {
                                 }}
                               >
                                 <i className="fa-solid fa-circle-check text-success"></i>
-                                <span>Checked In</span>
+                                <span>{t("details.checkedIn")}</span>
                               </span>
                             ) : event.isMyEvent && guest.status === "accepted" && !["draft", "completed", "expired", "rejected", "canceled", "cancelled"].includes((event.eventStatus || event.status || "").toLowerCase()) ? (
                               <button
@@ -1679,7 +1680,7 @@ function EventDetailsContent() {
                                 }}
                               >
                                 <i className="fa-solid fa-user-check"></i>
-                                <span>Check In</span>
+                                <span>{t("details.checkInBtn")}</span>
                               </button>
                             ) : event.isMyEvent && (guest.status || "pending").toLowerCase() === "pending" && !["draft", "completed", "expired", "rejected", "canceled", "cancelled"].includes((event.eventStatus || event.status || "").toLowerCase()) ? (
                               <button
@@ -1697,7 +1698,7 @@ function EventDetailsContent() {
                                 title="Send invitation reminder"
                               >
                                 <i className={`fa-solid ${remindingGuestId === (guest.userId || guest.id) ? "fa-spinner fa-spin" : "fa-bell"}`}></i>
-                                <span>{remindingGuestId === (guest.userId || guest.id) ? "Sending..." : "Remind"}</span>
+                                <span>{remindingGuestId === (guest.userId || guest.id) ? "..." : t("details.remindBtn")}</span>
                               </button>
                             ) : null}
                           </div>
@@ -1706,7 +1707,7 @@ function EventDetailsContent() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-muted mb-0 small">No guests invited yet.</p>
+                  <p className="text-muted mb-0 small">{t("details.noGuests")}</p>
                 )}
               </div>
               )}
@@ -1722,21 +1723,26 @@ function EventDetailsContent() {
                       <i className="bi bi-sticky-fill" style={{ lineHeight: 1 }}></i>
                     </div>
                     <div>
-                      <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px", lineHeight: 1.2 }}>Special Instructions & Notes</h5>
+                      <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px", lineHeight: 1.2 }}>{t("details.specialNotes")}</h5>
                       <span className="text-muted small" style={{ fontSize: "12px" }}>
-                        Important organizer guidelines for all guests
+                        {t("details.specialNotesSub")}
                       </span>
                     </div>
                   </div>
                   <div className="d-flex flex-column" style={{ gap: "10px" }}>
-                    {event.selectedNotes.map((note, index) => (
-                      <div key={index} className="p-3 rounded-3 d-flex align-items-center" style={{ background: "#f8fafc", border: "1px solid #e2e8f0", gap: "12px" }}>
-                        <span className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0" style={{ width: "24px", height: "24px", background: "#fef3c7", color: "#d97706" }}>
-                          <i className="bi bi-info-circle-fill" style={{ fontSize: "13px", lineHeight: 1 }}></i>
-                        </span>
-                        <span className="text-dark small fw-medium" style={{ fontSize: "13px", lineHeight: 1.4 }}>{note}</span>
-                      </div>
-                    ))}
+                    {event.selectedNotes.map((note, index) => {
+                      const rawEn = typeof note === "object" && note !== null ? note.en : String(note || "");
+                      const rawAr = typeof note === "object" && note !== null ? note.ar : "";
+                      const displayNote = isArabic ? (rawAr || rawEn) : rawEn;
+                      return (
+                        <div key={index} className="p-3 rounded-3 d-flex align-items-center" style={{ background: "#f8fafc", border: "1px solid #e2e8f0", gap: "12px" }}>
+                          <span className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0" style={{ width: "24px", height: "24px", background: "#fef3c7", color: "#d97706" }}>
+                            <i className="bi bi-info-circle-fill" style={{ fontSize: "13px", lineHeight: 1 }}></i>
+                          </span>
+                          <span className="text-dark small fw-medium" style={{ fontSize: "13px", lineHeight: 1.4 }}>{displayNote}</span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -2000,14 +2006,14 @@ function EventDetailsContent() {
                     <div className="d-flex align-items-center justify-content-between gap-2 mb-3 border-bottom pb-3">
                       <h5 className="fw-bold text-dark m-0 d-flex align-items-center gap-2" style={{ fontSize: "16px" }}>
                         <i className="fa-solid fa-bell-concierge text-primary"></i>
-                        <span>Book Additional Services</span>
+                        <span>{t("details.bookAdditionalServices")}</span>
                       </h5>
                       <span className="badge rounded-pill bg-light text-secondary px-2.5 py-1 small fw-semibold flex-shrink-0" style={{ fontSize: "11px" }}>
-                        {availableServices.length} Available
+                        {availableServices.length} {t("details.availableCount")}
                       </span>
                     </div>
                     <p className="text-muted small mb-3">
-                      Need catering, decor, photography, or rentals for this event? Choose a category to browse and book vendors.
+                      {t("details.bookServicesSub")}
                     </p>
                     <div className="row g-2">
                       {availableServices.map((svc) => (
@@ -2047,15 +2053,15 @@ function EventDetailsContent() {
                       <i className="bi bi-chat-dots-fill" style={{ lineHeight: 1 }}></i>
                     </div>
                     <div className="d-flex flex-column justify-content-center">
-                      <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px", lineHeight: 1.2 }}>Event Group Chat</h5>
+                      <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px", lineHeight: 1.2 }}>{t("details.groupChat")}</h5>
                       <span className="text-muted small" style={{ fontSize: "12px", lineHeight: 1.3, marginTop: "2px" }}>
-                        Live channel for confirmed attendees & organizer
+                        {t("details.groupChatSub")}
                       </span>
                     </div>
                   </div>
                   <span className="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2.5 py-1 fw-semibold d-inline-flex align-items-center flex-shrink-0" style={{ fontSize: "11px", gap: "6px" }}>
                     <span className="bg-success rounded-circle d-inline-block" style={{ width: "6px", height: "6px", flexShrink: 0 }}></span>
-                    <span>Live Channel</span>
+                    <span>{t("details.liveChannel")}</span>
                   </span>
                 </div>
 
@@ -2096,10 +2102,10 @@ function EventDetailsContent() {
                     <div className="flex-shrink-0" style={{ whiteSpace: "nowrap" }}>
                       <span className="text-dark fw-bold d-block" style={{ fontSize: "13.5px", lineHeight: 1.2 }}>
                         {event.selectedGuests && event.selectedGuests.length > 0
-                          ? `${event.selectedGuests.length} ${event.selectedGuests.length === 1 ? "participant" : "participants"}`
-                          : "Host active"}
+                          ? `${event.selectedGuests.length} ${event.selectedGuests.length === 1 ? t("details.participant") : t("details.participants")}`
+                          : t("details.hostActive")}
                       </span>
-                      <small className="text-muted" style={{ fontSize: "11.5px" }}>in live chat room</small>
+                      <small className="text-muted" style={{ fontSize: "11.5px" }}>{t("details.inLiveChatRoom")}</small>
                     </div>
                   </div>
 
@@ -2109,7 +2115,7 @@ function EventDetailsContent() {
                     style={{ background: "#3e56f0", border: "none", fontSize: "13px", gap: "8px", height: "40px", whiteSpace: "nowrap" }}
                   >
                     <i className="bi bi-chat-text-fill text-white" style={{ fontSize: "13px" }}></i>
-                    <span>Open Group Chat</span>
+                    <span>{t("details.openGroupChat")}</span>
                   </Link>
                 </div>
               </div>
@@ -2126,16 +2132,16 @@ function EventDetailsContent() {
                       <i className="bi bi-geo-alt-fill" style={{ lineHeight: 1 }}></i>
                     </div>
                     <div className="d-flex flex-column justify-content-center">
-                      <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px", lineHeight: 1.2 }}>Venue & Location</h5>
+                      <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px", lineHeight: 1.2 }}>{t("details.venueLocation")}</h5>
                       <span className="text-muted small" style={{ fontSize: "12px", lineHeight: 1.3, marginTop: "2px" }}>
-                        Directions and venue details
+                        {t("details.directionsVenue")}
                       </span>
                     </div>
                   </div>
                   {displayCapacity && (
                     <span className="badge rounded-pill bg-light text-secondary border px-2.5 py-1 fw-semibold d-inline-flex align-items-center flex-shrink-0" style={{ fontSize: "11px", gap: "6px" }}>
                       <i className="bi bi-people-fill text-muted" style={{ fontSize: "12px", lineHeight: 1 }}></i>
-                      <span>Capacity: {displayCapacity}</span>
+                      <span>{t("details.capacity")} {displayCapacity}</span>
                     </span>
                   )}
                 </div>
@@ -2267,9 +2273,9 @@ function EventDetailsContent() {
                       <i className="bi bi-lightbulb-fill" style={{ lineHeight: 1 }}></i>
                     </div>
                     <div className="d-flex flex-column justify-content-center">
-                      <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px", lineHeight: 1.2 }}>Event Guidelines & Tips</h5>
+                      <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px", lineHeight: 1.2 }}>{t("details.guidelinesTitle")}</h5>
                       <span className="text-muted small" style={{ fontSize: "12px", lineHeight: 1.3, marginTop: "2px" }}>
-                        Important notes for a smooth and pleasant event experience
+                        {t("details.guidelinesSub")}
                       </span>
                     </div>
                   </div>
@@ -2282,7 +2288,7 @@ function EventDetailsContent() {
                         <span className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0" style={{ width: "24px", height: "24px", background: "#eff6ff", color: "#3e56f0" }}>
                           <i className="bi bi-clock-history" style={{ fontSize: "12.5px", lineHeight: 1 }}></i>
                         </span>
-                        <h6 className="fw-bold text-dark m-0" style={{ fontSize: "13px", lineHeight: 1.2 }}>Arrival & Punctuality</h6>
+                        <h6 className="fw-bold text-dark m-0" style={{ fontSize: "13px", lineHeight: 1.2 }}>{t("details.arrivalTitle")}</h6>
                       </div>
                       <p className="text-muted small mb-0" style={{ fontSize: "11.5px", lineHeight: "1.4" }}>
                         Please arrive 10-15 minutes prior to {event.startTime || "start time"} for seamless reception and seating.
@@ -2296,7 +2302,7 @@ function EventDetailsContent() {
                         <span className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0" style={{ width: "24px", height: "24px", background: "#ecfdf5", color: "#059669" }}>
                           <i className="bi bi-qr-code" style={{ fontSize: "12.5px", lineHeight: 1 }}></i>
                         </span>
-                        <h6 className="fw-bold text-dark m-0" style={{ fontSize: "13px", lineHeight: 1.2 }}>Digital Verification</h6>
+                        <h6 className="fw-bold text-dark m-0" style={{ fontSize: "13px", lineHeight: 1.2 }}>{t("details.digitalVerifTitle")}</h6>
                       </div>
                       <p className="text-muted small mb-0" style={{ fontSize: "11.5px", lineHeight: "1.4" }}>
                         Keep your digital attendance QR or invitation pass accessible on your mobile phone at entrance.
@@ -2310,10 +2316,10 @@ function EventDetailsContent() {
                         <span className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0" style={{ width: "24px", height: "24px", background: "#f5f3ff", color: "#7c3aed" }}>
                           <i className="bi bi-person-check-fill" style={{ fontSize: "12.5px", lineHeight: 1 }}></i>
                         </span>
-                        <h6 className="fw-bold text-dark m-0" style={{ fontSize: "13px", lineHeight: 1.2 }}>Guest Policy</h6>
+                        <h6 className="fw-bold text-dark m-0" style={{ fontSize: "13px", lineHeight: 1.2 }}>{t("details.guestPolicyTitle")}</h6>
                       </div>
                       <p className="text-muted small mb-0" style={{ fontSize: "11.5px", lineHeight: "1.4" }}>
-                        Additional guests: <strong className="text-dark">{event.bringGuests === "Yes" ? `Allowed (up to ${event.maxGuests})` : "Not Allowed"}</strong>.
+                        {t("details.additionalGuests")}: <strong className="text-dark">{event.bringGuests === "Yes" ? `${t("details.allowed")} (${event.maxGuests})` : t("details.notAllowed")}</strong>.
                       </p>
                     </div>
                   </div>
@@ -2324,7 +2330,7 @@ function EventDetailsContent() {
                         <span className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0" style={{ width: "24px", height: "24px", background: "#fff1f2", color: "#e11d48" }}>
                           <i className="bi bi-chat-heart-fill" style={{ fontSize: "12.5px", lineHeight: 1 }}></i>
                         </span>
-                        <h6 className="fw-bold text-dark m-0" style={{ fontSize: "13px", lineHeight: 1.2 }}>Need Special Help?</h6>
+                        <h6 className="fw-bold text-dark m-0" style={{ fontSize: "13px", lineHeight: 1.2 }}>{t("details.needHelpTitle")}</h6>
                       </div>
                       <p className="text-muted small mb-0" style={{ fontSize: "11.5px", lineHeight: "1.4" }}>
                         Use the restaurant chat or contact organizer <strong>{event.organizerName}</strong> for dietary or special requests.
@@ -2361,7 +2367,7 @@ function EventDetailsContent() {
                 <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4 text-center">
                   <h5 className="fw-bold text-dark mb-3 text-start">
                     <i className="fa-solid fa-qrcode text-primary me-2"></i>
-                    {event.isMyEvent ? "Guest Check-In" : isGuestCheckedIn ? "Event Attendance" : "Your Attendance QR Code"}
+                    {event.isMyEvent ? t("details.guestCheckIn") : isGuestCheckedIn ? t("details.eventAttendance") : t("details.yourQr")}
                   </h5>
                   {event.isMyEvent ? (
                     <>
@@ -2374,15 +2380,15 @@ function EventDetailsContent() {
                         className="btn btn-primary rounded-pill w-100 fw-semibold mt-3 shadow-xs"
                         style={{ background: "#3e56f0", border: "none", height: "42px", fontSize: "14px" }}
                       >
-                        <i className="fa-solid fa-qrcode me-2"></i> Scan Guest QR
+                        <i className="fa-solid fa-qrcode me-2"></i> {t("details.scanGuestQr")}
                       </button>
                     </>
                   ) : isGuestCheckedIn ? (
                     <div className="p-3 rounded-3 bg-success bg-opacity-10 border border-success-subtle text-success">
                       <i className="fa-solid fa-circle-check fs-3 mb-2 d-block"></i>
-                      <div className="fw-bold" style={{ fontSize: "15px" }}>Checked In</div>
+                      <div className="fw-bold" style={{ fontSize: "15px" }}>{t("details.checkedIn")}</div>
                       <small className="text-success-emphasis d-block mt-1">
-                        Your attendance has been verified for this event.
+                        {t("details.checkedInDesc")}
                       </small>
                     </div>
                   ) : (
@@ -2451,12 +2457,12 @@ function EventDetailsContent() {
                     <i className="fa-solid fa-map-marker-alt" style={{ lineHeight: 1 }}></i>
                   </div>
                   <div>
-                    <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px", lineHeight: 1.2 }}>Venue Location</h5>
+                    <h5 className="fw-bold text-dark m-0" style={{ fontSize: "16px", lineHeight: 1.2 }}>{t("details.venueLocationTitle")}</h5>
                     <span className="text-muted small" style={{ fontSize: "12px" }}>{event.place || "At a participating restaurant"}</span>
                   </div>
                 </div>
                 <div className="p-3 bg-light rounded-3 mb-3 border">
-                  <span className="text-muted small d-block mb-1">Address Details</span>
+                  <span className="text-muted small d-block mb-1">{t("details.addressDetails")}</span>
                   <p className="text-dark fw-semibold mb-0 small" style={{ lineHeight: "1.4" }}>
                     {venueDisplay}
                   </p>
@@ -2473,7 +2479,7 @@ function EventDetailsContent() {
                         style={{ background: "#3e56f0", border: "none", fontSize: "13.5px", height: "40px" }}
                       >
                         <i className="fa-solid fa-utensils"></i>
-                        Reserve Table
+                        {t("details.reserveTable")}
                       </button>
                     )}
 
@@ -2485,7 +2491,7 @@ function EventDetailsContent() {
                         style={{ background: "#ffffff", borderColor: "#e2e8f0", color: "#334155", fontSize: "13px", height: "38px" }}
                       >
                         <i className="fa-solid fa-circle-info text-primary"></i>
-                        View Details
+                        {t("details.viewDetails")}
                       </button>
                       <button
                         type="button"
@@ -2535,7 +2541,7 @@ function EventDetailsContent() {
               <div className="card border-0 rounded-4 shadow-sm p-4 bg-white mb-4">
                 <h5 className="fw-bold text-dark mb-4">
                   <i className="fa-solid fa-sliders text-success me-2"></i>
-                  Event Setup
+                  {t("details.eventSetup")}
                 </h5>
 
                 <div className="d-flex flex-column gap-3">
@@ -2548,9 +2554,9 @@ function EventDetailsContent() {
                       <i className="fa-solid fa-user-plus"></i>
                     </div>
                     <div>
-                      <span className="text-muted small d-block">Additional Guests</span>
+                      <span className="text-muted small d-block">{t("details.additionalGuests")}</span>
                       <strong className="text-dark small">
-                        {event.bringGuests === "Yes" ? `Allowed (Max: ${event.maxGuests || 1})` : "Not Allowed"}
+                        {event.bringGuests === "Yes" ? `${t("details.allowed")} (${event.maxGuests || 1})` : t("details.notAllowed")}
                       </strong>
                     </div>
                   </div>
@@ -2564,9 +2570,9 @@ function EventDetailsContent() {
                       <i className="fa-regular fa-envelope"></i>
                     </div>
                     <div>
-                      <span className="text-muted small d-block">RSVP Needed</span>
+                      <span className="text-muted small d-block">{t("details.rsvpNeeded")}</span>
                       <strong className="text-dark small">
-                        {event.rsvp === "Yes" ? `Yes (By ${event.rsvpBy || "Event Date"})` : "No"}
+                        {event.rsvp === "Yes" ? `${t("details.yes")} (${event.rsvpBy || ""})` : t("details.no")}
                       </strong>
                     </div>
                   </div>
@@ -2604,8 +2610,8 @@ function EventDetailsContent() {
                       <i className="fa-regular fa-user"></i>
                     </div>
                     <div>
-                      <span className="text-muted small d-block">Event Organizer</span>
-                      <strong className="text-dark small">{event.organizerName || "Organizer"}</strong>
+                      <span className="text-muted small d-block">{t("details.eventOrganizer")}</span>
+                      <strong className="text-dark small">{event.organizerName || t("details.organizer")}</strong>
                     </div>
                   </div>
 
@@ -2625,7 +2631,7 @@ function EventDetailsContent() {
                         <i className={event.status?.toLowerCase() === "accepted" || event.status?.toLowerCase() === "upcoming" ? "fa-solid fa-circle-check" : event.status?.toLowerCase() === "declined" ? "fa-solid fa-circle-xmark" : "fa-regular fa-clock"}></i>
                       </div>
                       <div>
-                        <span className="text-muted small d-block">Your Invitation Status</span>
+                        <span className="text-muted small d-block">{t("details.yourInvitationStatus")}</span>
                         <strong className="text-dark small" style={{ textTransform: "capitalize" }}>
                           {event.status || "Pending"}
                         </strong>
@@ -2728,7 +2734,7 @@ function EventDetailsContent() {
                             </>
                           ) : (
                             <>
-                              <i className="fa-solid fa-circle-check"></i> Mark as Completed
+                              <i className="fa-solid fa-circle-check"></i> {t("details.markCompleted")}
                             </>
                           )}
                         </button>
@@ -2741,7 +2747,7 @@ function EventDetailsContent() {
                           style={{ background: "#f8fafc", borderColor: "#e2e8f0", color: "#1e293b", height: "38px", fontSize: "13px" }}
                           onClick={handleOpenEditModal}
                         >
-                          <i className="fa-solid fa-pen-to-square text-primary"></i> Edit Event
+                          <i className="fa-solid fa-pen-to-square text-primary"></i> {t("details.editEvent")}
                         </button>
                       )}
 
@@ -2764,7 +2770,7 @@ function EventDetailsContent() {
                             disabled={cancelingEvent}
                           >
                             <i className={`fa-solid ${cancelingEvent ? "fa-spinner fa-spin" : "fa-ban"}`}></i>
-                            <span>{cancelingEvent ? "Cancelling..." : "Cancel Event"}</span>
+                            <span>{cancelingEvent ? "..." : t("details.cancelEvent")}</span>
                           </button>
                         )}
                         <button
@@ -2784,7 +2790,7 @@ function EventDetailsContent() {
                           disabled={deletingEvent}
                         >
                           <i className={`fa-regular ${deletingEvent ? "fa-spinner fa-spin" : "fa-trash-can"}`}></i>
-                          <span>{deletingEvent ? "Deleting..." : "Delete Event"}</span>
+                          <span>{deletingEvent ? "..." : t("details.deleteEvent")}</span>
                         </button>
                       </div>
                     </div>
@@ -2924,10 +2930,10 @@ function EventDetailsContent() {
             <div className="modal-content border-0 rounded-4 overflow-hidden shadow-lg bg-white">
 
               <div className="modal-header border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
-                <h5 className="modal-title fw-bold text-dark m-0" style={{ fontSize: "18px" }}>Venue Information</h5>
+                <h5 className="modal-title fw-bold text-dark m-0" style={{ fontSize: "18px" }}>{t("details.venueInfo")}</h5>
                 <button
                   type="button"
-                  className="btn-close"
+                  className="btn-close m-0"
                   aria-label="Close"
                   onClick={() => setShowVenueModal(false)}
                 ></button>
@@ -3539,14 +3545,18 @@ function EventDetailsContent() {
                 style={{ background: "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)" }}
               >
                 <div>
-                  <h5 className="modal-title fw-bold mb-1">Rate Event Experience</h5>
+                  <h5 className="modal-title fw-bold mb-1">
+                    {isArabic ? "تقييم تجربة الفعالية" : "Rate Event Experience"}
+                  </h5>
                   <p className="small mb-0 text-white-50">
-                    Share your star rating and review for {event?.eventTitle}
+                    {isArabic
+                      ? `شارك تقييمك ومراجعتك لـ ${event?.eventTitle || ""}`
+                      : `Share your star rating and review for ${event?.eventTitle || ""}`}
                   </p>
                 </div>
                 <button
                   type="button"
-                  className="btn-close btn-close-white"
+                  className="btn-close btn-close-white m-0"
                   onClick={() => setShowRatingModal(false)}
                   disabled={ratingSubmitting}
                 ></button>
@@ -3557,7 +3567,7 @@ function EventDetailsContent() {
                   {/* Star Rating Selector */}
                   <div className="text-center mb-4 bg-white p-3 rounded-3 border">
                     <label className="form-label fw-bold text-dark d-block mb-2">
-                      Overall Rating
+                      {isArabic ? "التقييم العام" : "Overall Rating"}
                     </label>
                     <div className="d-flex justify-content-center gap-2">
                       {[1, 2, 3, 4, 5].map((star) => (
@@ -3573,22 +3583,23 @@ function EventDetailsContent() {
                       ))}
                     </div>
                     <span className="small text-muted fw-semibold">
-                      {ratingScore === 5 ? "⭐⭐⭐⭐⭐ Excellent" :
-                       ratingScore === 4 ? "⭐⭐⭐⭐ Very Good" :
-                       ratingScore === 3 ? "⭐⭐⭐ Good" :
-                       ratingScore === 2 ? "⭐⭐ Fair" : "⭐ Poor"}
+                      {ratingScore === 5 ? (isArabic ? "⭐⭐⭐⭐⭐ ممتاز" : "⭐⭐⭐⭐⭐ Excellent") :
+                       ratingScore === 4 ? (isArabic ? "⭐⭐⭐⭐ جيد جداً" : "⭐⭐⭐⭐ Very Good") :
+                       ratingScore === 3 ? (isArabic ? "⭐⭐⭐ جيد" : "⭐⭐⭐ Good") :
+                       ratingScore === 2 ? (isArabic ? "⭐⭐ مقبول" : "⭐⭐ Fair") :
+                       (isArabic ? "⭐ ضعيف" : "⭐ Poor")}
                     </span>
                   </div>
 
                   {/* Comment Textarea */}
                   <div className="mb-2">
                     <label className="form-label fw-semibold text-dark small mb-1">
-                      Your Comments / Feedback (Optional)
+                      {isArabic ? "تعليقاتك / ملاحظاتك (اختياري)" : "Your Comments / Feedback (Optional)"}
                     </label>
                     <textarea
                       className="form-control rounded-3 py-2 px-3 border shadow-none"
                       rows="3"
-                      placeholder="Tell us what you liked or what could be improved..."
+                      placeholder={isArabic ? "أخبرنا ما الذي أعجبك أو ما يمكن تحسينه..." : "Tell us what you liked or what could be improved..."}
                       value={ratingComment}
                       onChange={(e) => setRatingComment(e.target.value)}
                     ></textarea>
@@ -3602,7 +3613,7 @@ function EventDetailsContent() {
                     onClick={() => setShowRatingModal(false)}
                     disabled={ratingSubmitting}
                   >
-                    Cancel
+                    {isArabic ? "إلغاء" : "Cancel"}
                   </button>
                   <button
                     type="submit"
@@ -3612,10 +3623,10 @@ function EventDetailsContent() {
                     {ratingSubmitting ? (
                       <>
                         <span className="spinner-border spinner-border-sm me-2" role="status"></span>
-                        Submitting...
+                        {isArabic ? "جاري الإرسال..." : "Submitting..."}
                       </>
                     ) : (
-                      "Submit Review"
+                      isArabic ? "إرسال التقييم" : "Submit Review"
                     )}
                   </button>
                 </div>

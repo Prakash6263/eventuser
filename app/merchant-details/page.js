@@ -1133,7 +1133,7 @@ function MerchantDetailsContent() {
               <div className="col-lg-8">
                 {/* About */}
                 <div className="cardx p-4 mb-4">
-                  <h4 className="fw-bold text-dark mb-3">About</h4>
+                  <h4 className="fw-bold text-dark mb-3">{t("merchant.about")}</h4>
                   <p className="text-muted mb-0" style={{ fontSize: "15px", lineHeight: "1.7", whiteSpace: "pre-line" }}>
                     {cleanText(
                       merchant.serviceDescription,
@@ -1145,11 +1145,11 @@ function MerchantDetailsContent() {
                 {/* Location & Schedule */}
                 {primaryLocation && (
                   <div className="cardx p-4 mb-4">
-                    <h4 className="fw-bold text-dark mb-3">Location & Operating Schedule</h4>
+                    <h4 className="fw-bold text-dark mb-3">{t("merchant.locationSchedule")}</h4>
                     <div className="d-flex align-items-start gap-2 mb-3 text-muted">
                       <i className="fa-solid fa-location-dot text-primary fs-5"></i>
                       <div>
-                        <h6 className="fw-bold text-dark m-0">{primaryLocation.addressName || "Main Office"}</h6>
+                        <h6 className="fw-bold text-dark m-0">{primaryLocation.addressName || t("merchant.mainOffice")}</h6>
                         <span className="small">{primaryLocation.address}</span>
                       </div>
                     </div>
@@ -1158,9 +1158,9 @@ function MerchantDetailsContent() {
                         <table className="table table-borderless m-0 text-center" style={{ fontSize: "14px" }}>
                           <thead className="bg-light">
                             <tr className="border-bottom">
-                              <th className="text-start ps-4 py-2">Day</th>
-                              <th className="py-2">Morning</th>
-                              <th className="py-2">Evening</th>
+                              <th className="text-start ps-4 py-2">{t("merchant.day")}</th>
+                              <th className="py-2">{t("merchant.morning")}</th>
+                              <th className="py-2">{t("merchant.evening")}</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -1170,8 +1170,8 @@ function MerchantDetailsContent() {
                               return (
                                 <tr key={i} className="border-bottom align-middle">
                                   <td className="text-start ps-4 py-2 fw-medium text-dark">{s.day}</td>
-                                  <td className="py-2">{mc ? <span className="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2">Closed</span> : <strong className="text-dark small">{s.morning.from} - {s.morning.to}</strong>}</td>
-                                  <td className="py-2">{ec ? <span className="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2">Closed</span> : <strong className="text-dark small">{s.evening.from} - {s.evening.to}</strong>}</td>
+                                  <td className="py-2">{mc ? <span className="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2">{t("merchant.closed")}</span> : <strong className="text-dark small">{s.morning.from} - {s.morning.to}</strong>}</td>
+                                  <td className="py-2">{ec ? <span className="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2">{t("merchant.closed")}</span> : <strong className="text-dark small">{s.evening.from} - {s.evening.to}</strong>}</td>
                                 </tr>
                               );
                             })}
@@ -1192,7 +1192,7 @@ function MerchantDetailsContent() {
                           className="badge rounded-pill px-2.5 py-1 fw-semibold"
                           style={{ background: "#f0efff", color: "#3e56f0", fontSize: "12px" }}
                         >
-                          {allProducts.length} {allProducts.length === 1 ? "Item" : "Items"}
+                          {allProducts.length} {allProducts.length === 1 ? t("merchant.item") : t("merchant.items")}
                         </span>
                       </div>
                       <div className="position-relative" style={{ minWidth: "220px", flex: "0 1 260px" }}>
@@ -1356,7 +1356,7 @@ function MerchantDetailsContent() {
                         {t("merchant.yourOrder", "Your Order")}
                       </h5>
                       <span className="badge rounded-pill px-2.5 py-1 fw-semibold" style={{ background: "#f0efff", color: "#3e56f0", fontSize: "11px" }}>
-                        {selectedProducts.reduce((sum, p) => sum + (quantities[p._id] || 0), 0)} Items
+                        {selectedProducts.reduce((sum, p) => sum + (quantities[p._id] || 0), 0)} {t("merchant.items")}
                       </span>
                     </div>
                     <div className="d-flex flex-column gap-2 mb-3" style={{ maxHeight: "220px", overflowY: "auto" }}>
@@ -1387,37 +1387,37 @@ function MerchantDetailsContent() {
                   </div>
                 )}
                 <div className="cardx p-4 mb-4">
-                  <h5 className="fw-bold text-dark mb-3">Merchant details</h5>
+                  <h5 className="fw-bold text-dark mb-3">{t("merchant.detailsTitle")}</h5>
                   <ul className="list-unstyled m-0 d-flex flex-column gap-3" style={{ fontSize: "14px" }}>
                     <li className="d-flex justify-content-between align-items-center pb-2 border-bottom">
-                      <span className="text-muted">Cuisine / Category</span>
+                      <span className="text-muted">{t("merchant.cuisineCategory")}</span>
                       <strong className="text-dark text-truncate" style={{ maxWidth: "160px" }}>{cleanText(merchant.cuisineName, "Multi-Cuisine")}</strong>
                     </li>
                     <li className="d-flex justify-content-between align-items-center pb-2 border-bottom">
-                      <span className="text-muted">Max Capacity</span>
-                      <strong className="text-dark">{primaryLocation?.capacity ? `${primaryLocation.capacity} guests` : "N/A"}</strong>
+                      <span className="text-muted">{t("merchant.maxCapacity")}</span>
+                      <strong className="text-dark">{primaryLocation?.capacity ? `${primaryLocation.capacity}` : "N/A"}</strong>
                     </li>
                     <li className="d-flex justify-content-between align-items-center pb-2 border-bottom">
-                      <span className="text-muted">Online Booking</span>
+                      <span className="text-muted">{t("merchant.onlineBooking")}</span>
                       <strong className="text-dark">
-                        {merchant.onlineReservation ? <span className="text-success"><i className="fa-solid fa-circle-check me-1"></i>Available</span> : <span className="text-muted">Not Supported</span>}
+                        {merchant.onlineReservation ? <span className="text-success"><i className="fa-solid fa-circle-check me-1"></i>{t("merchant.available")}</span> : <span className="text-muted">{t("merchant.notSupported")}</span>}
                       </strong>
                     </li>
                     <li className="d-flex justify-content-between align-items-center pb-2 border-bottom">
-                      <span className="text-muted">Phone</span>
+                      <span className="text-muted">{t("merchant.phone")}</span>
                       <a href={`tel:${merchant.phone || merchant.mobile}`} className="text-primary text-decoration-none fw-medium">{merchant.phone || merchant.mobile || "N/A"}</a>
                     </li>
                     {(merchant.email || merchant.merchant?.email) && (
                       <li className="d-flex justify-content-between align-items-center pb-2 border-bottom">
-                        <span className="text-muted">Email</span>
+                        <span className="text-muted">{t("merchant.email")}</span>
                         <a href={`mailto:${merchant.email || merchant.merchant?.email}`} className="text-primary text-decoration-none fw-medium text-truncate" style={{ maxWidth: "180px" }}>{merchant.email || merchant.merchant?.email}</a>
                       </li>
                     )}
                     {merchant.webUrl && (
                       <li className="d-flex justify-content-between align-items-center">
-                        <span className="text-muted">Website</span>
+                        <span className="text-muted">{t("merchant.website")}</span>
                         <a href={merchant.webUrl} target="_blank" rel="noopener noreferrer" className="text-primary text-decoration-none fw-medium text-truncate" style={{ maxWidth: "180px" }}>
-                          Visit site <i className="fa-solid fa-arrow-up-right-from-square small ms-1"></i>
+                          {t("merchant.visitSite")} <i className="fa-solid fa-arrow-up-right-from-square small ms-1"></i>
                         </a>
                       </li>
                     )}
@@ -1430,7 +1430,7 @@ function MerchantDetailsContent() {
                       onClick={() => setShowMerchantRatingModal(true)}
                       className="btn btn-outline-warning w-100 rounded-pill py-2 fw-bold text-dark d-flex align-items-center justify-content-center gap-2 shadow-xs"
                     >
-                      <i className="fa-solid fa-star text-warning"></i> Write a Review
+                      <i className="fa-solid fa-star text-warning"></i> {t("merchant.writeReview")}
                     </button>
                   </div>
 
@@ -1443,7 +1443,7 @@ function MerchantDetailsContent() {
                         className="btn w-100 rounded-pill py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2"
                         style={{ background: "linear-gradient(135deg,#3e56f0,#2563eb)", border: "none", color: "#fff", fontSize: "15px" }}
                       >
-                        <i className="fa-regular fa-calendar-check"></i> {selectedProducts.length > 0 ? "PROCEED TO CHECKOUT" : "BOOK SERVICE"}
+                        <i className="fa-regular fa-calendar-check"></i> {selectedProducts.length > 0 ? t("merchant.proceedCheckoutBtn") : t("merchant.bookService")}
                       </button>
                     </div>
                   )}
@@ -1461,7 +1461,7 @@ function MerchantDetailsContent() {
                       className="btn w-100 rounded-pill py-2 fw-semibold d-flex align-items-center justify-content-center gap-2"
                       style={{ border: "1.5px solid #475569", color: "#334155", background: "#ffffff", fontSize: "15px" }}
                     >
-                      <i className="fa-regular fa-comment-dots text-primary"></i> Contact Merchant
+                      <i className="fa-regular fa-comment-dots text-primary"></i> {t("merchant.contactMerchant")}
                     </button>
                   </div>
                 </div>

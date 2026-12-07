@@ -498,7 +498,7 @@ export default function NotificationsPage() {
                     </div>
                     <h5 className="fw-bold mb-1">{profile?.fullName || "User Profile"}</h5>
                     <span className="badge bg-success-subtle text-success rounded-pill px-2.5 py-1 small fw-semibold">
-                      <i className="fa-solid fa-circle-check me-1"></i> Verified User
+                      <i className="fa-solid fa-circle-check me-1"></i> {t("notif.verifiedUser")}
                     </span>
                   </div>
 
@@ -512,8 +512,8 @@ export default function NotificationsPage() {
                   <div className="user-profile-card shadow-sm border rounded-4 bg-white p-4">
                     <div className="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3 flex-wrap gap-3">
                       <div>
-                        <h4 className="fw-bold text-dark mb-1">Notifications Hub</h4>
-                        <span className="text-muted small">Manage your invitations, bookings, and pending actions</span>
+                        <h4 className="fw-bold text-dark mb-1">{t("notif.hubTitle")}</h4>
+                        <span className="text-muted small">{t("notif.hubSubtitle")}</span>
                       </div>
 
                       {/* Filter Tabs */}
@@ -523,7 +523,7 @@ export default function NotificationsPage() {
                           className={`notif-tab-btn ${activeTab === "new" ? "active" : ""}`}
                           onClick={() => setActiveTab("new")}
                         >
-                          <span>New</span>
+                          <span>{t("notif.tabNew")}</span>
                           {(newReservations.length + newOthers.length) > 0 && (
                             <span className="badge bg-white text-primary rounded-pill px-2 py-0.5 small">
                               {newReservations.length + newOthers.length}
@@ -535,7 +535,7 @@ export default function NotificationsPage() {
                           className={`notif-tab-btn ${activeTab === "task" ? "active" : ""}`}
                           onClick={() => setActiveTab("task")}
                         >
-                          <span>Tasks</span>
+                          <span>{t("notif.tabTasks")}</span>
                           {taskNotifications.length > 0 && (
                             <span className="badge bg-white text-primary rounded-pill px-2 py-0.5 small">
                               {taskNotifications.length}
@@ -547,7 +547,7 @@ export default function NotificationsPage() {
                           className={`notif-tab-btn ${activeTab === "completed" ? "active" : ""}`}
                           onClick={() => setActiveTab("completed")}
                         >
-                          <span>Completed</span>
+                          <span>{t("notif.tabCompleted")}</span>
                           {completedNotifications.length > 0 && (
                             <span className="badge bg-white text-primary rounded-pill px-2 py-0.5 small">
                               {completedNotifications.length}
@@ -559,7 +559,7 @@ export default function NotificationsPage() {
 
                     <div className="user-profile-form">
                       {loading ? (
-                        <BrandLoader label="Fetching notifications..." minHeight="260px" />
+                        <BrandLoader label={t("notif.fetching")} minHeight="260px" />
                       ) : (
                         <div className="row g-3">
 
@@ -569,8 +569,8 @@ export default function NotificationsPage() {
                               {newReservations.length === 0 && newOthers.length === 0 ? (
                                 <div className="text-center py-5 bg-light rounded-4">
                                   <i className="bi bi-bell-slash fs-1 text-muted"></i>
-                                  <h6 className="fw-bold mt-2 text-dark">No new notifications</h6>
-                                  <p className="text-muted small mb-0">You are all caught up on new event invitations and reservation requests.</p>
+                                  <h6 className="fw-bold mt-2 text-dark">{t("notif.noneNewTitle")}</h6>
+                                  <p className="text-muted small mb-0">{t("notif.noneNewSub")}</p>
                                 </div>
                               ) : (
                                 <>
@@ -579,16 +579,16 @@ export default function NotificationsPage() {
                                     <div className="mb-4">
                                       <div className="d-flex align-items-center gap-2 mb-3">
                                         <span className="badge bg-warning-subtle text-warning-emphasis px-3 py-1 rounded-pill small fw-bold">
-                                          <i className="fa-solid fa-clock me-1"></i> Booking Updates
+                                          <i className="fa-solid fa-clock me-1"></i> {t("notif.bookingUpdates")}
                                         </span>
-                                        <h5 className="fw-bold text-dark mb-0" style={{ fontSize: "16px" }}>Reservation Request Updates</h5>
+                                        <h5 className="fw-bold text-dark mb-0" style={{ fontSize: "16px" }}>{t("notif.reservationUpdatesTitle")}</h5>
                                       </div>
 
                                       <div className="notif-list">
                                         <div className="notif-header-row">
-                                          <div>Event Name</div>
-                                          <div>Event Date & Time</div>
-                                          <div className="text-end">Seats</div>
+                                          <div>{t("notif.eventName")}</div>
+                                          <div>{t("notif.eventDateTime")}</div>
+                                          <div className="text-end">{t("notif.seats")}</div>
                                         </div>
                                         {newReservations.map((notif, idx) => (
                                           <Link
@@ -597,9 +597,9 @@ export default function NotificationsPage() {
                                             className="notif-row-link"
                                           >
                                             <div className="notif-cell-bold">
-                                              <span>{notif.eventName || "Event Reservation"}</span>
+                                              <span>{notif.eventName || t("notif.eventReservation")}</span>
                                               <small className="text-primary fw-medium" style={{ fontSize: "11.5px" }}>
-                                                {notif.tasks || "Reservation Update"}
+                                                {notif.tasks || t("notif.reservationUpdate")}
                                               </small>
                                             </div>
                                             <div className="notif-cell">
@@ -608,7 +608,7 @@ export default function NotificationsPage() {
                                             </div>
                                             <div className="notif-cell justify-content-end">
                                               <span className="badge bg-light text-dark border rounded-pill px-3 py-1">
-                                                {notif.noSeats || "1"} Seats
+                                                {notif.noSeats || "1"} {t("notif.seats")}
                                               </span>
                                             </div>
                                           </Link>
@@ -622,16 +622,16 @@ export default function NotificationsPage() {
                                     <div>
                                       <div className="d-flex align-items-center gap-2 mb-3">
                                         <span className="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill small fw-bold">
-                                          <i className="fa-solid fa-envelope me-1"></i> Invitations
+                                          <i className="fa-solid fa-envelope me-1"></i> {t("notif.invitations")}
                                         </span>
-                                        <h5 className="fw-bold text-dark mb-0" style={{ fontSize: "16px" }}>Event Invitations</h5>
+                                        <h5 className="fw-bold text-dark mb-0" style={{ fontSize: "16px" }}>{t("notif.eventInvitations")}</h5>
                                       </div>
 
                                       <div className="notif-list">
                                         <div className="notif-header-row">
-                                          <div>Event Name</div>
-                                          <div>Event Date & Time</div>
-                                          <div className="text-end">Guests</div>
+                                          <div>{t("notif.eventName")}</div>
+                                          <div>{t("notif.eventDateTime")}</div>
+                                          <div className="text-end">{t("notif.guests")}</div>
                                         </div>
                                         {newOthers.map((notif, idx) => (
                                           <Link
@@ -640,9 +640,9 @@ export default function NotificationsPage() {
                                             className="notif-row-link"
                                           >
                                             <div className="notif-cell-bold">
-                                              <span>{notif.eventName || "Event Invitation"}</span>
+                                              <span>{notif.eventName || t("notif.eventInvitation")}</span>
                                               <small className="text-success fw-medium" style={{ fontSize: "11.5px" }}>
-                                                You&apos;re Invited!
+                                                {t("notif.youreInvited")}
                                               </small>
                                             </div>
                                             <div className="notif-cell">
@@ -651,7 +651,7 @@ export default function NotificationsPage() {
                                             </div>
                                             <div className="notif-cell justify-content-end">
                                               <span className="badge bg-light text-dark border rounded-pill px-3 py-1">
-                                                {notif.noSeats || "1"} Guests
+                                                {notif.noSeats || "1"} {t("notif.guests")}
                                               </span>
                                             </div>
                                           </Link>
@@ -669,14 +669,14 @@ export default function NotificationsPage() {
                             <div className="col-12 animate__animated animate__fadeIn">
                               <div className="mb-3">
                                 <h5 className="fw-bold text-dark mb-1" style={{ fontSize: "16px" }}>
-                                  Tasks you need to complete
+                                  {t("notif.tasksTitle")}
                                 </h5>
-                                <span className="text-muted small">Pending actions and RSVP updates</span>
+                                <span className="text-muted small">{t("notif.tasksSubtitle")}</span>
                               </div>
                               <div className="notif-list">
                                 <div className="notif-header-row-2col">
-                                  <div>Event Name & Date</div>
-                                  <div>Action Required</div>
+                                  <div>{t("notif.eventNameDate")}</div>
+                                  <div>{t("notif.actionRequired")}</div>
                                 </div>
                                 {taskNotifications.length > 0 ? (
                                   taskNotifications.map((notif, idx) => (
@@ -694,7 +694,7 @@ export default function NotificationsPage() {
                                       </div>
                                       <div className="notif-cell text-dark fw-medium">
                                         <span className="badge bg-warning-subtle text-warning-emphasis rounded-pill px-2 py-1 small">
-                                          Task
+                                          {t("notif.taskBadge")}
                                         </span>
                                         <span>{notif.tasks}</span>
                                       </div>
@@ -703,8 +703,8 @@ export default function NotificationsPage() {
                                 ) : (
                                   <div className="text-center py-5 bg-light rounded-4 text-muted small">
                                     <i className="fa-regular fa-circle-check fs-2 text-success d-block mb-2"></i>
-                                    <h6 className="fw-bold text-dark mb-1">No Pending Tasks</h6>
-                                    <span>All your event tasks and RSVP requirements are complete.</span>
+                                    <h6 className="fw-bold text-dark mb-1">{t("notif.noPendingTasks")}</h6>
+                                    <span>{t("notif.noPendingTasksSub")}</span>
                                   </div>
                                 )}
                               </div>
@@ -716,16 +716,16 @@ export default function NotificationsPage() {
                             <div className="col-12 animate__animated animate__fadeIn">
                               <div className="mb-3">
                                 <h5 className="fw-bold text-dark mb-1" style={{ fontSize: "16px" }}>
-                                  Completed Events Rating & Feedback
+                                  {t("notif.completedTitle")}
                                 </h5>
-                                <span className="text-muted small">Help organizers improve by rating past events</span>
+                                <span className="text-muted small">{t("notif.completedSubtitle")}</span>
                               </div>
 
                               <div className="notif-list">
                                 <div className="notif-header-row-completed">
-                                  <div>Event Name</div>
-                                  <div>Event Date</div>
-                                  <div className="text-end">Rating Action</div>
+                                  <div>{t("notif.eventName")}</div>
+                                  <div>{t("notif.eventDate")}</div>
+                                  <div className="text-end">{t("notif.ratingAction")}</div>
                                 </div>
                                 {completedNotifications.length > 0 ? (
                                   completedNotifications.map((notif, idx) => (
@@ -734,9 +734,9 @@ export default function NotificationsPage() {
                                       className="notif-row-completed"
                                     >
                                       <div className="notif-cell-bold">
-                                        <span>{notif.eventName || "Completed Event"}</span>
+                                        <span>{notif.eventName || t("notif.completedEvent")}</span>
                                         <small className="text-muted fw-normal" style={{ fontSize: "12px" }}>
-                                          {notif.tasks || "Event Completed"}
+                                          {notif.tasks || t("notif.eventCompleted")}
                                         </small>
                                       </div>
                                       <div className="notif-cell">
@@ -750,7 +750,7 @@ export default function NotificationsPage() {
                                             style={{ gap: "6px", fontSize: "12px" }}
                                           >
                                             <i className="fa-solid fa-star text-warning"></i>
-                                            <span>Rated</span>
+                                            <span>{t("notif.rated")}</span>
                                           </span>
                                         ) : (
                                           <button
@@ -760,7 +760,7 @@ export default function NotificationsPage() {
                                             style={{ background: "#3e56f0", border: "none", gap: "6px" }}
                                           >
                                             <i className="fa-regular fa-star"></i>
-                                            <span>Rate Event</span>
+                                            <span>{t("notif.rateEvent")}</span>
                                           </button>
                                         )}
                                       </div>
@@ -769,8 +769,8 @@ export default function NotificationsPage() {
                                 ) : (
                                   <div className="text-center py-5 bg-light rounded-4 text-muted small">
                                     <i className="fa-solid fa-clipboard-check fs-2 text-primary d-block mb-2"></i>
-                                    <h6 className="fw-bold text-dark mb-1">No Completed Events</h6>
-                                    <span>You do not have any past events awaiting ratings at this time.</span>
+                                    <h6 className="fw-bold text-dark mb-1">{t("notif.noCompletedTitle")}</h6>
+                                    <span>{t("notif.noCompletedSub")}</span>
                                   </div>
                                 )}
                               </div>
@@ -803,7 +803,7 @@ export default function NotificationsPage() {
                   >
                     <i className="bi bi-arrow-left fs-4"></i>
                   </button>
-                  Rate this Event
+                  {t("notif.rateThisEvent")}
                 </h5>
                 <button type="button" className="btn-close" onClick={() => setSelectedRateEvent(null)}></button>
               </div>
@@ -812,24 +812,24 @@ export default function NotificationsPage() {
                 {/* Event Details Summary */}
                 <div className="mb-4 bg-light p-3 rounded-3 border">
                   <div className="row g-2">
-                    <div className="col-4 text-primary fw-bold small">Event Title:</div>
+                    <div className="col-4 text-primary fw-bold small">{t("notif.eventTitleLabel")}</div>
                     <div className="col-8 text-dark fw-bold small text-truncate">{selectedRateEvent.eventName}</div>
 
-                    <div className="col-4 text-primary fw-bold small">Event Date:</div>
+                    <div className="col-4 text-primary fw-bold small">{t("notif.eventDateLabel")}</div>
                     <div className="col-8 text-dark fw-semibold small">{selectedRateEvent.eventDate}</div>
 
-                    <div className="col-4 text-primary fw-bold small">Status:</div>
-                    <div className="col-8 text-dark small">{selectedRateEvent.tasks || "Completed Event"}</div>
+                    <div className="col-4 text-primary fw-bold small">{t("notif.statusLabel")}</div>
+                    <div className="col-8 text-dark small">{selectedRateEvent.tasks || t("notif.completedEvent")}</div>
                   </div>
                 </div>
 
                 {/* Star Ratings */}
                 <div className="mb-4">
                   {[
-                    { key: "service", label: "Service & Staff" },
-                    { key: "cleanness", label: "Atmosphere & Cleanliness" },
-                    { key: "hospitality", label: "Hospitality" },
-                    { key: "price", label: "Value for Money" },
+                    { key: "service", label: t("notif.serviceStaff") },
+                    { key: "cleanness", label: t("notif.atmosphere") },
+                    { key: "hospitality", label: t("notif.hospitality") },
+                    { key: "price", label: t("notif.valueForMoney") },
                   ].map(({ key, label }) => (
                     <div className="d-flex align-items-center justify-content-between mb-3" key={key}>
                       <span className="fw-semibold text-dark small">{label}</span>
@@ -849,13 +849,13 @@ export default function NotificationsPage() {
                 {/* Suggestions / Comments */}
                 <div className="mb-4">
                   <label className="form-label text-dark small fw-semibold mb-1">
-                    Feedback or suggestions for the organizer (optional)
+                    {t("notif.feedbackLabel")}
                   </label>
                   <textarea
                     className="form-control"
                     rows={3}
                     style={{ borderRadius: "10px", padding: "10px 12px", resize: "none", fontSize: "13px" }}
-                    placeholder="Tell us what you liked and what could be improved..."
+                    placeholder={t("notif.feedbackPlaceholder")}
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                   />
@@ -873,11 +873,11 @@ export default function NotificationsPage() {
                     {rateSubmitting ? (
                       <>
                         <div className="spinner-border spinner-border-sm text-white" role="status"></div>
-                        Submitting Rating...
+                        {t("notif.submittingRating")}
                       </>
                     ) : (
                       <>
-                        <i className="fa-solid fa-paper-plane"></i> Submit Rating
+                        <i className="fa-solid fa-paper-plane"></i> {t("notif.submitRating")}
                       </>
                     )}
                   </button>

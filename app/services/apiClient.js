@@ -11,6 +11,7 @@ export const getLanguage = () => {
 export const withLangQuery = (url, method = "GET") => {
   if (String(method).toUpperCase() !== "GET") return url;
   if (getLanguage() !== "ar") return url;
+  if (/\/chat\//i.test(url)) return url;
   if (/[?&](lang|language|locale)=/i.test(url)) return url;
   return url.includes("?") ? `${url}&lang=ar` : `${url}?lang=ar`;
 };

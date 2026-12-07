@@ -16,6 +16,7 @@ import BrandLoader from "../components/BrandLoader";
 export default function EventsPage() {
   const router = useRouter();
   const { t, lang } = useLanguage();
+  const isArabic = lang === "ar";
 
   // Dynamic state
   const [events, setEvents] = useState([]);
@@ -585,22 +586,22 @@ export default function EventsPage() {
   const getStatusBadge = (status = "") => {
     const s = status.toString().toLowerCase();
     if (s === "accepted" || s === "approved") {
-      return <span className="badge bg-success-subtle text-success rounded-pill px-2 py-1 fw-semibold" style={{ fontSize: "11px" }}>Accepted</span>;
+      return <span className="badge bg-success-subtle text-success rounded-pill px-2 py-1 fw-semibold" style={{ fontSize: "11px" }}>{t("events.statusAccepted")}</span>;
     }
     if (s === "pending" || s === "waiting for action" || s === "waiting") {
-      return <span className="badge bg-warning-subtle text-warning rounded-pill px-2 py-1 fw-semibold" style={{ fontSize: "11px" }}>Pending</span>;
+      return <span className="badge bg-warning-subtle text-warning rounded-pill px-2 py-1 fw-semibold" style={{ fontSize: "11px" }}>{t("events.statusPending")}</span>;
     }
     if (s === "rejected" || s === "cancelled" || s === "canceled" || s === "declined") {
-      return <span className="badge bg-danger-subtle text-danger rounded-pill px-2 py-1 fw-semibold" style={{ fontSize: "11px" }}>Cancelled</span>;
+      return <span className="badge bg-danger-subtle text-danger rounded-pill px-2 py-1 fw-semibold" style={{ fontSize: "11px" }}>{t("events.statusCancelled")}</span>;
     }
     if (s === "completed") {
-      return <span className="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1 fw-semibold" style={{ fontSize: "11px" }}>Completed</span>;
+      return <span className="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1 fw-semibold" style={{ fontSize: "11px" }}>{t("events.statusCompleted")}</span>;
     }
     if (s === "ongoingevent" || s === "ongoing" || s === "upcoming") {
-      return <span className="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 fw-semibold" style={{ fontSize: "11px" }}>Upcoming</span>;
+      return <span className="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 fw-semibold" style={{ fontSize: "11px" }}>{t("events.statusUpcoming")}</span>;
     }
     // Fallback display for dynamic status
-    return <span className="badge bg-light text-dark border rounded-pill px-2 py-1 fw-semibold" style={{ fontSize: "11px", textTransform: "capitalize" }}>{status || "Event"}</span>;
+    return <span className="badge bg-light text-dark border rounded-pill px-2 py-1 fw-semibold" style={{ fontSize: "11px", textTransform: "capitalize" }}>{status || t("nav.events")}</span>;
   };
 
   const getMemberInvitationStatus = (memberId) => {
@@ -626,10 +627,10 @@ export default function EventsPage() {
               <div className="row justify-content-center">
                 <div className="col-lg-6 text-center py-5 bg-white rounded-4 border p-4 shadow-sm my-5">
                   <i className="bi bi-calendar-event text-primary mb-3" style={{ fontSize: "50px" }}></i>
-                  <h4 className="fw-bold text-dark mb-2">Access Events Directory</h4>
-                  <p className="text-muted small mb-4">Please log in to view dynamic invitations, join chats, and view photos.</p>
+                  <h4 className="fw-bold text-dark mb-2">{t("events.accessTitle")}</h4>
+                  <p className="text-muted small mb-4">{t("events.accessSubtitle")}</p>
                   <Link href="/login" className="btn btn-primary rounded-pill px-5 py-2.5 fw-bold shadow">
-                    Login Now
+                    {t("events.loginNow")}
                   </Link>
                 </div>
               </div>
@@ -696,23 +697,23 @@ export default function EventsPage() {
                     </div>
 
                     <div className="mb-4">
-                      <label className="filter-label mb-2 fw-semibold text-dark small">Status</label>
+                      <label className="filter-label mb-2 fw-semibold text-dark small">{t("events.statusLabel")}</label>
                       <select
                         className="form-select form-select-sm py-2"
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value)}
                       >
-                        <option value="">All Statuses</option>
-                        <option value="upcoming">Upcoming</option>
-                        <option value="completed">Completed</option>
-                        <option value="accepted">Accepted (RSVP)</option>
-                        <option value="pending">Pending RSVP</option>
-                        <option value="cancelled">Cancelled</option>
+                        <option value="">{t("events.allStatuses")}</option>
+                        <option value="upcoming">{t("events.statusUpcoming")}</option>
+                        <option value="completed">{t("events.statusCompleted")}</option>
+                        <option value="accepted">{t("events.statusAcceptedRsvp")}</option>
+                        <option value="pending">{t("events.statusPendingRsvp")}</option>
+                        <option value="cancelled">{t("events.statusCancelled")}</option>
                       </select>
                     </div>
 
                     <button className="btn btn-primary w-100 rounded-2 py-2.5 fw-bold shadow-sm" onClick={handleApplyFilters}>
-                      <i className="bi bi-search me-1.5"></i> Apply Filters
+                      <i className="bi bi-search me-1.5"></i> {t("events.applyFilters")}
                     </button>
                   </div>
                 </div>
@@ -723,10 +724,10 @@ export default function EventsPage() {
                     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 px-1">
                       <div className="d-flex flex-wrap align-items-center gap-2">
                         <i className="bi bi-calendar-week text-primary"></i>
-                        <h6 className="fw-bold text-dark m-0 text-nowrap">Upcoming Dates</h6>
+                        <h6 className="fw-bold text-dark m-0 text-nowrap">{t("events.upcomingDates")}</h6>
                         {eventDates.length > 0 && (
                           <span className="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 fw-semibold text-nowrap" style={{ fontSize: "11px" }}>
-                            {eventDates.length} {eventDates.length === 1 ? "Event" : "Events"} Scheduled
+                            {eventDates.length} {eventDates.length === 1 ? t("events.eventScheduled") : t("events.eventsScheduled")}
                           </span>
                         )}
                       </div>
@@ -743,11 +744,11 @@ export default function EventsPage() {
                             }}
                           >
                             <i className="bi bi-x-circle me-1"></i>
-                            <span className="d-sm-none">Clear</span>
-                            <span className="d-none d-sm-inline">Clear Filter ({calendarSelectedDate})</span>
+                            <span className="d-sm-none">{t("events.clear")}</span>
+                            <span className="d-none d-sm-inline">{t("events.clearFilter")} ({calendarSelectedDate})</span>
                           </button>
                         )}
-                        {calendarLoading && <span className="small text-muted">Loading...</span>}
+                        {calendarLoading && <span className="small text-muted">{t("events.loading")}</span>}
                       </div>
                     </div>
 
@@ -762,7 +763,7 @@ export default function EventsPage() {
                       </button>
                       <div className="d-flex align-items-center gap-2">
                         <strong className="text-dark" style={{ fontSize: "0.95rem" }}>
-                          {calendarMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                          {calendarMonth.toLocaleDateString(isArabic ? "ar-EG" : "en-US", { month: "long", year: "numeric" })}
                         </strong>
                         <button
                           type="button"
@@ -770,7 +771,7 @@ export default function EventsPage() {
                           style={{ fontSize: "11px" }}
                           onClick={() => setCalendarMonth(new Date())}
                         >
-                          Today
+                          {t("events.today")}
                         </button>
                       </div>
                       <button
@@ -784,7 +785,10 @@ export default function EventsPage() {
                     </div>
 
                     <div className="row g-1 text-center small text-muted fw-semibold mb-1 px-1">
-                      {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+                      {(isArabic
+                        ? ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
+                        : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+                      ).map((day) => (
                         <div key={day} className="col-12" style={{ width: "14.28%", fontSize: "12px" }}>
                           {day}
                         </div>
@@ -853,7 +857,7 @@ export default function EventsPage() {
                   </div>
 
                   {loading ? (
-                    <BrandLoader label="Loading events directory..." minHeight="260px" />
+                    <BrandLoader label={t("events.loadingDirectory")} minHeight="260px" />
                   ) : error ? (
                     <div className="alert alert-danger border-0 rounded-3 p-3 text-center my-3" role="alert">
                       <i className="bi bi-exclamation-triangle me-2"></i>
@@ -862,8 +866,8 @@ export default function EventsPage() {
                   ) : events.length === 0 ? (
                     <div className="text-center py-5 border rounded-3 bg-white shadow-sm p-4">
                       <i className="bi bi-calendar-x fs-1 text-muted mb-3 d-block"></i>
-                      <h5 className="text-dark fw-bold mb-1">No Events Found</h5>
-                      <p className="text-muted small">No events match your criteria.</p>
+                      <h5 className="text-dark fw-bold mb-1">{t("events.noEventsFound")}</h5>
+                      <p className="text-muted small">{t("events.noEventsMatch")}</p>
                     </div>
                   ) : (
                     <div className="row g-4 justify-content-start">
@@ -988,7 +992,7 @@ export default function EventsPage() {
                       {activeChatEvent.title}
                     </h6>
                     <span className="small text-white opacity-75" style={{ fontSize: "10px" }}>
-                      {chatMode === "members" ? "Group Members" : "Group Chat"}
+                      {chatMode === "members" ? t("events.groupMembers") : t("events.groupChat")}
                     </span>
                   </div>
                 </div>
@@ -1007,16 +1011,16 @@ export default function EventsPage() {
                 {activeChatEvent.notAcceptedMessage ? (
                   <div className="text-center py-5 px-3">
                     <i className="bi bi-lock-fill fs-1 text-warning mb-3 d-block"></i>
-                    <h5 className="fw-bold text-dark mb-2">Invitation Pending</h5>
+                    <h5 className="fw-bold text-dark mb-2">{t("events.invitationPending")}</h5>
                     <p className="text-muted small mb-0">{activeChatEvent.notAcceptedMessage}</p>
                   </div>
                 ) : chatLoading ? (
-                  <BrandLoader size={52} label="Retrieving group members..." minHeight="220px" />
+                  <BrandLoader size={52} label={t("events.retrievingMembers")} minHeight="220px" />
                 ) : chatMode === "members" ? (
                   /* Render List of Members & Group Chat Button */
                   <div className="d-flex flex-column h-100 justify-content-between">
                     <div>
-                      <h6 className="fw-bold text-dark mb-3" style={{ fontSize: "14px" }}>Members List</h6>
+                      <h6 className="fw-bold text-dark mb-3" style={{ fontSize: "14px" }}>{t("events.membersList")}</h6>
 
                       <div className="d-flex flex-column gap-2">
                         {chatGroupData && Array.isArray(chatGroupData.members) && chatGroupData.members.length > 0 ? (
@@ -1044,13 +1048,13 @@ export default function EventsPage() {
                               </div>
                               <div className="flex-shrink-0">
                                 {getMemberInvitationStatus(member._id) === "accepted" && (
-                                  <span className="badge bg-success-subtle text-success rounded-pill px-2.5 py-1.5 fw-bold text-uppercase" style={{ fontSize: "9px" }}>Accepted</span>
+                                  <span className="badge bg-success-subtle text-success rounded-pill px-2.5 py-1.5 fw-bold text-uppercase" style={{ fontSize: "9px" }}>{t("events.statusAccepted")}</span>
                                 )}
                                 {getMemberInvitationStatus(member._id) === "pending" && (
-                                  <span className="badge bg-warning-subtle text-warning rounded-pill px-2.5 py-1.5 fw-bold text-uppercase" style={{ fontSize: "9px" }}>Pending</span>
+                                  <span className="badge bg-warning-subtle text-warning rounded-pill px-2.5 py-1.5 fw-bold text-uppercase" style={{ fontSize: "9px" }}>{t("events.statusPending")}</span>
                                 )}
                                 {getMemberInvitationStatus(member._id) === "not_invited" && (
-                                  <span className="badge bg-secondary-subtle text-secondary rounded-pill px-2.5 py-1.5 fw-bold text-uppercase" style={{ fontSize: "9px" }}>Not Invited</span>
+                                  <span className="badge bg-secondary-subtle text-secondary rounded-pill px-2.5 py-1.5 fw-bold text-uppercase" style={{ fontSize: "9px" }}>{t("events.notInvited")}</span>
                                 )}
                               </div>
                             </div>
@@ -1058,7 +1062,7 @@ export default function EventsPage() {
                         ) : (
                           <div className="text-center py-4 bg-white rounded-3 border">
                             <i className="bi bi-people fs-4 text-muted mb-2 d-block"></i>
-                            <p className="text-muted small mb-0">No active members joined yet.</p>
+                            <p className="text-muted small mb-0">{t("events.noMembers")}</p>
                           </div>
                         )}
                       </div>
@@ -1076,14 +1080,14 @@ export default function EventsPage() {
                       }}
                     >
                       <i className="bi bi-chat-text-fill me-2"></i>
-                      Group Chat
+                      {t("events.groupChat")}
                     </button>
                   </div>
                 ) : (
                   /* Render Messages Conversation Grid */
                   <>
                     <button className="btn btn-sm btn-link text-primary align-self-start p-0 border-0 text-decoration-none fw-bold small mb-2" onClick={() => setChatMode("members")}>
-                      <i className="bi bi-arrow-left me-1"></i> Back to Members
+                      <i className="bi bi-arrow-left me-1"></i> {t("events.backToMembers")}
                     </button>
                     <div className="d-flex flex-column gap-3">
                       {chatMessages.map((msg) => (
@@ -1118,7 +1122,7 @@ export default function EventsPage() {
                   <input
                     type="text"
                     className="form-control rounded-pill px-3 py-2"
-                    placeholder="Type a message..."
+                    placeholder={t("events.typeMessage")}
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     style={{ fontSize: "13px" }}

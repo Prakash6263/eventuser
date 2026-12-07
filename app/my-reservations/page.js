@@ -11,10 +11,12 @@ import BrandLoader from "../components/BrandLoader";
 import { authService } from "../services/authService";
 import { apiRequest } from "../services/apiClient";
 import { getReservationDetailsApi, cancelReservationApi, resendReservationApi, getCancelReasonsApi, makeReservationApi } from "../services/reservationApi";
+import { useLanguage } from "../context/LanguageContext";
 import Swal from "sweetalert2";
 
 export default function MyReservationsPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [profile, setProfile] = useState(null);
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -935,8 +937,8 @@ export default function MyReservationsPage() {
                   {/* Dashboard Welcome Header */}
                   <div className="welcome-section">
                     <div>
-                      <h2>My Reservation</h2>
-                      <p>View and manage all your event reservations in one place.</p>
+                      <h2>{t("res.title")}</h2>
+                      <p>{t("res.subtitle")}</p>
                     </div>
                   </div>
 
@@ -949,7 +951,7 @@ export default function MyReservationsPage() {
                         </div>
                         <div>
                           <h4>{String(upcomingCount).padStart(2, "0")}</h4>
-                          <p>Upcoming Reservations</p>
+                          <p>{t("res.upcoming")}</p>
                         </div>
                       </div>
                     </div>
@@ -961,7 +963,7 @@ export default function MyReservationsPage() {
                         </div>
                         <div>
                           <h4>{String(completedCount).padStart(2, "0")}</h4>
-                          <p>Completed Reservations</p>
+                          <p>{t("res.completed")}</p>
                         </div>
                       </div>
                     </div>
@@ -973,7 +975,7 @@ export default function MyReservationsPage() {
                         </div>
                         <div>
                           <h4>{String(cancelledCount).padStart(2, "0")}</h4>
-                          <p>Cancelled Reservations</p>
+                          <p>{t("res.cancelled")}</p>
                         </div>
                       </div>
                     </div>
@@ -988,7 +990,7 @@ export default function MyReservationsPage() {
                       <input
                         type="text"
                         className="res-search-input"
-                        placeholder="Search reservations by event title, ID, or location..."
+                        placeholder={t("res.searchPlaceholder")}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                       />
@@ -998,7 +1000,7 @@ export default function MyReservationsPage() {
                   {/* Reservations Cards Feed */}
                   <div className="reservation-tab-content">
                     {loading ? (
-                      <BrandLoader label="Loading your reservations..." minHeight="300px" />
+                      <BrandLoader label={t("res.loading")} minHeight="300px" />
                     ) : filteredReservations.length > 0 ? (
                       filteredReservations.map((res) => {
                         const isCancelled = res.status === "Cancelled" || res.status === "Rejected";
@@ -1069,7 +1071,15 @@ export default function MyReservationsPage() {
                                       style={{ color: "inherit", width: "auto" }}
                                     ></i>
                                     <span>
-                                      {res.status === "Reservation Confirmed" ? "Confirmed" : res.status}
+                                      {res.status === "Reservation Confirmed" || res.status === "Confirmed"
+                                        ? t("res.confirmed")
+                                        : res.status === "Completed"
+                                        ? t("res.statusCompleted")
+                                        : res.status === "Cancelled"
+                                        ? t("res.statusCancelled")
+                                        : res.status === "Rejected"
+                                        ? t("res.statusRejected")
+                                        : res.status}
                                     </span>
                                   </span>
 
@@ -1078,7 +1088,7 @@ export default function MyReservationsPage() {
                                       className="btn-view flex-grow-1 flex-lg-grow-0"
                                       onClick={() => handleViewDetails(res)}
                                     >
-                                      View Details
+                                      {t("res.viewDetails")}
                                     </button>
 
                                     <div
@@ -1087,8 +1097,8 @@ export default function MyReservationsPage() {
                                     >
                                       <button
                                         type="button"
-                                        aria-label="More actions"
-                                        title="More actions"
+                                        aria-label={t("res.moreActions")}
+                                        title={t("res.moreActions")}
                                         onClick={() =>
                                           setOpenMenuId(openMenuId === res.id ? null : res.id)
                                         }
@@ -1140,7 +1150,7 @@ export default function MyReservationsPage() {
                                             }}
                                           >
                                             <i className="bi bi-chat-dots text-primary"></i>
-                                            <span>Chat with Restaurant</span>
+                                            <span>{t("res.chatRestaurant")}</span>
                                           </button>
 
                                           {res.hasReservation && (
@@ -1165,7 +1175,7 @@ export default function MyReservationsPage() {
                                                 }}
                                               >
                                                 <i className="bi bi-pencil-square text-primary"></i>
-                                                <span>Modify Reservation</span>
+                                                <span>{t("res.modifyReservation")}</span>
                                               </button>
 
                                               <button
@@ -1188,7 +1198,7 @@ export default function MyReservationsPage() {
                                                 }}
                                               >
                                                 <i className="bi bi-send text-primary"></i>
-                                                <span>Resend Pass</span>
+                                                <span>{t("res.resendPass")}</span>
                                               </button>
                                             </>
                                           )}
@@ -1202,15 +1212,15 @@ export default function MyReservationsPage() {
 
                             <div className="reservation-meta flex-wrap gap-3">
                               <div className="meta-item">
-                                <span>Reservation ID</span>
+                                <span>{t("res.reservationId")}</span>
                                 <strong>{res.id}</strong>
                               </div>
                               <div className="meta-item">
-                                <span>Guests</span>
+                                <span>{t("res.guests")}</span>
                                 <strong>{res.guestsCount}</strong>
                               </div>
                               <div className="meta-item">
-                                <span>Reserved On</span>
+                                <span>{t("res.reservedOn")}</span>
                                 <strong>{res.reservedOn}</strong>
                               </div>
                               {res.hasReservation && (
@@ -1220,7 +1230,7 @@ export default function MyReservationsPage() {
                                   disabled={isCancelled}
                                   style={isCancelled ? { opacity: 0.5, cursor: "not-allowed" } : {}}
                                 >
-                                  Cancel Reservation
+                                  {t("res.cancelReservation")}
                                 </button>
                               )}
                             </div>
@@ -1230,8 +1240,8 @@ export default function MyReservationsPage() {
                     ) : (
                       <div className="empty-state d-block">
                         <i className="bi bi-calendar-x d-block"></i>
-                        <h5>No reservations found</h5>
-                        <p>Try adjusting your search criteria.</p>
+                        <h5>{t("res.noneFound")}</h5>
+                        <p>{t("res.noneHint")}</p>
                       </div>
                     )}
                   </div>
@@ -1265,10 +1275,10 @@ export default function MyReservationsPage() {
                   </div>
                   <div>
                     <h5 className="modal-title fw-bold text-dark mb-0" style={{ fontSize: "18px", letterSpacing: "-0.2px" }}>
-                      Cancel Reservation
+                      {t("res.cancelTitle")}
                     </h5>
                     <p className="text-muted mb-0" style={{ fontSize: "13px" }}>
-                      Please select reason for cancellation
+                      {t("res.cancelSubtitle")}
                     </p>
                   </div>
                 </div>
@@ -1285,7 +1295,7 @@ export default function MyReservationsPage() {
                 <form onSubmit={(e) => { e.preventDefault(); confirmCancel(); }}>
                   <div className="mb-3">
                     <label className="form-label text-dark fw-semibold mb-1 ps-1" style={{ fontSize: "13px" }}>
-                      Reason for Cancellation <span className="text-danger">*</span>
+                      {t("res.cancelReason")} <span className="text-danger">*</span>
                     </label>
                     <select
                       className="form-select modern-form-input"
@@ -1298,21 +1308,21 @@ export default function MyReservationsPage() {
                           <option key={r._id} value={r._id}>{r.reason}</option>
                         ))
                       ) : (
-                        <option value="">Change of plans</option>
+                        <option value="">{t("res.changeOfPlans")}</option>
                       )}
                     </select>
                   </div>
 
                   <div className="mb-4">
                     <label className="form-label text-dark fw-semibold mb-1 ps-1" style={{ fontSize: "13px" }}>
-                      Feedback or Comments <span className="text-muted fw-normal">(Optional)</span>
+                      {t("res.feedback")} <span className="text-muted fw-normal">{t("res.optional")}</span>
                     </label>
                     <textarea
                       className="form-control modern-form-input"
                       rows="3"
                       value={cancelModal.comment}
                       onChange={(e) => setCancelModal({ ...cancelModal, comment: e.target.value })}
-                      placeholder="Let us know how we can improve..."
+                      placeholder={t("res.feedbackPlaceholder")}
                       style={{ resize: "none" }}
                     />
                   </div>
@@ -1324,7 +1334,7 @@ export default function MyReservationsPage() {
                       onClick={() => setCancelModal({ show: false, id: null, reservationId: null, comment: "", reason: "" })}
                       disabled={resSubmitting}
                     >
-                      Keep Reservation
+                      {t("res.keepReservation")}
                     </button>
                     <button
                       type="submit"
@@ -1340,12 +1350,12 @@ export default function MyReservationsPage() {
                       {resSubmitting ? (
                         <>
                           <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                          <span>Cancelling...</span>
+                          <span>{t("res.cancelling")}</span>
                         </>
                       ) : (
                         <>
                           <i className="bi bi-x-octagon fs-6"></i>
-                          <span>Confirm Cancel</span>
+                          <span>{t("res.confirmCancel")}</span>
                         </>
                       )}
                     </button>
@@ -1371,7 +1381,7 @@ export default function MyReservationsPage() {
                 <i className="bi bi-x-lg"></i>
               </button>
               <div className="text-center pt-3 pb-2">
-                <h5 className="fw-bold text-dark mb-3" style={{ fontSize: "18px" }}>Reservation</h5>
+                <h5 className="fw-bold text-dark mb-3" style={{ fontSize: "18px" }}>{t("res.reservationLabel")}</h5>
                 <p className="text-muted mb-0" style={{ fontSize: "14px", lineHeight: "1.4" }}>
                   {cancelSuccessPopup.message || "Reservation Canceled successfully"}
                 </p>
@@ -1404,10 +1414,10 @@ export default function MyReservationsPage() {
                   </div>
                   <div>
                     <h5 className="modal-title fw-bold text-dark mb-0" style={{ fontSize: "18px", letterSpacing: "-0.2px" }}>
-                      Modify Reservation
+                      {t("res.modifyTitle")}
                     </h5>
                     <p className="text-muted mb-0" style={{ fontSize: "13px" }}>
-                      Update guests and reservation requests
+                      {t("res.modifySubtitle")}
                     </p>
                   </div>
                 </div>
@@ -1432,7 +1442,7 @@ export default function MyReservationsPage() {
                 <form onSubmit={handleModifyReservation}>
                   {/* Guest counters heading */}
                   <div className="text-uppercase fw-bold text-muted mb-2 ps-1" style={{ fontSize: "11px", letterSpacing: "0.6px" }}>
-                    Guests Count
+                    {t("res.guestsCount")}
                   </div>
 
                   {/* Adult Guests Stepper */}
@@ -1445,8 +1455,8 @@ export default function MyReservationsPage() {
                         <i className="bi bi-person-fill fs-5"></i>
                       </div>
                       <div>
-                        <div className="fw-bold text-dark" style={{ fontSize: "14px", lineHeight: "1.2" }}>Adult Guests</div>
-                        <div className="text-muted" style={{ fontSize: "12px" }}>Ages 13 and above</div>
+                        <div className="fw-bold text-dark" style={{ fontSize: "14px", lineHeight: "1.2" }}>{t("res.adultGuests")}</div>
+                        <div className="text-muted" style={{ fontSize: "12px" }}>{t("res.adultAges")}</div>
                       </div>
                     </div>
                     <div className="d-flex align-items-center gap-2">
@@ -1488,8 +1498,8 @@ export default function MyReservationsPage() {
                         <i className="bi bi-emoji-smile-fill fs-5"></i>
                       </div>
                       <div>
-                        <div className="fw-bold text-dark" style={{ fontSize: "14px", lineHeight: "1.2" }}>Child Guests</div>
-                        <div className="text-muted" style={{ fontSize: "12px" }}>Ages 2 to 12</div>
+                        <div className="fw-bold text-dark" style={{ fontSize: "14px", lineHeight: "1.2" }}>{t("res.childGuests")}</div>
+                        <div className="text-muted" style={{ fontSize: "12px" }}>{t("res.childAges")}</div>
                       </div>
                     </div>
                     <div className="d-flex align-items-center gap-2">
@@ -1523,7 +1533,7 @@ export default function MyReservationsPage() {
                   {/* Coupon Code Input */}
                   <div className="mb-3">
                     <label className="form-label text-dark fw-semibold mb-1 ps-1" style={{ fontSize: "13px" }}>
-                      Coupon Code <span className="text-muted fw-normal">(Optional)</span>
+                      {t("res.couponCode")} <span className="text-muted fw-normal">{t("res.optional")}</span>
                     </label>
                     <div className="position-relative">
                       <span className="position-absolute top-50 start-0 translate-middle-y ps-3 text-muted" style={{ fontSize: "15px" }}>
@@ -1542,14 +1552,14 @@ export default function MyReservationsPage() {
                   {/* Special Instruction */}
                   <div className="mb-4">
                     <label className="form-label text-dark fw-semibold mb-1 ps-1" style={{ fontSize: "13px" }}>
-                      Special Instruction or Request <span className="text-muted fw-normal">(Optional)</span>
+                      {t("res.specialInstruction")} <span className="text-muted fw-normal">{t("res.optional")}</span>
                     </label>
                     <textarea
                       className="form-control modern-form-input"
                       rows="3"
                       value={modifyModal.instruction}
                       onChange={(e) => setModifyModal({ ...modifyModal, instruction: e.target.value })}
-                      placeholder="e.g. Corner table preferred, anniversary celebration, high chair needed..."
+                      placeholder={t("res.instructionPlaceholder")}
                       style={{ resize: "none" }}
                     />
                   </div>
@@ -1562,7 +1572,7 @@ export default function MyReservationsPage() {
                       onClick={() => setModifyModal({ show: false, id: null, eventId: null, reservationId: null, adultCount: "", childCount: "", instruction: "", couponId: "", guestType: "All" })}
                       disabled={resSubmitting}
                     >
-                      Cancel
+                      {t("res.cancel")}
                     </button>
                     <button
                       type="submit"
@@ -1572,12 +1582,12 @@ export default function MyReservationsPage() {
                       {resSubmitting ? (
                         <>
                           <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                          <span>Updating...</span>
+                          <span>{t("res.updating")}</span>
                         </>
                       ) : (
                         <>
                           <i className="bi bi-check2-circle fs-6"></i>
-                          <span>Save Changes</span>
+                          <span>{t("res.saveChanges")}</span>
                         </>
                       )}
                     </button>
@@ -1603,7 +1613,7 @@ export default function MyReservationsPage() {
                 <i className="bi bi-x-lg"></i>
               </button>
               <div className="text-center pt-3 pb-2">
-                <h5 className="fw-bold text-dark mb-3" style={{ fontSize: "18px" }}>Update</h5>
+                <h5 className="fw-bold text-dark mb-3" style={{ fontSize: "18px" }}>{t("res.updateTitle")}</h5>
                 <p className="text-muted mb-0" style={{ fontSize: "14px", lineHeight: "1.4" }}>
                   {modifySuccessPopup.message || "Reservation update successfully"}
                 </p>

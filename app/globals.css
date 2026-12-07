@@ -595,6 +595,16 @@ textarea,
 [dir="rtl"] .text-start { text-align: right !important; }
 [dir="rtl"] .text-end { text-align: left !important; }
 
+[dir="rtl"] .modal-header {
+  justify-content: space-between !important;
+}
+[dir="rtl"] .modal-header .btn-close {
+  margin: 0 !important;
+  margin-inline-start: auto !important;
+  margin-inline-end: 0 !important;
+  flex-shrink: 0;
+}
+
 /* Reserve bottom space for fixed mobile bottom nav */
 @media (max-width: 991.98px) {
   body {
